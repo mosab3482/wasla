@@ -1,0 +1,21 @@
+# Throwaway databases for the integration tests. Data lives in memory.
+name: wasla-test
+services:
+  mongo:
+    image: mongo:7
+    tmpfs: [/data/db]
+    ports: ["127.0.0.1:27117:27017"]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 2s
+      timeout: 5s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports: ["127.0.0.1:6390:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 1s
+      timeout: 3s
+      retries: 20
