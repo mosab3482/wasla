@@ -26,7 +26,7 @@
     "services:up": "docker compose -f compose.test.yaml up -d --wait",
     "services:down": "docker compose -f compose.test.yaml down -v",
     "test:unit": "node --test \"shared/**/*.test.ts\"",
-    "test:integration": "node --test \"server/test/**/*.test.ts\"",
+    "test:integration": "node --test --test-concurrency=2 \"server/test/**/*.test.ts\"",
     "test": "npm run test:unit && npm run test:integration"
   },
   "dependencies": {
