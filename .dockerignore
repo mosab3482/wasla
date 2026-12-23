@@ -5,6 +5,7 @@
 node_modules
 web/dist
 docs
+backups
 server/test
 **/*.test.ts
 *.md

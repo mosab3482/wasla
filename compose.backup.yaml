@@ -1,0 +1,22 @@
+# Copies of a database that has no backups of its own, such as a free cluster on Atlas. See README.md.
+name: wasla-backup
+services:
+  backup:
+    image: mongo:7
+    env_file: .env.backup
+    volumes: ["./backups:/backups"]
+    entrypoint: ["sh", "-ec"]
+    # Takes its final name only when it is complete, so a broken connection cannot leave a file that looks fine.
+    command:
+      - |
+        file=/backups/wasla-$$(date -u +%Y-%m-%d-%H%M).gz
+        mongodump --uri="$$MONGO_URL" --gzip --archive="$$file.part"
+        mv "$$file.part" "$$file"
+        echo "Saved $$file"
+
+  # Replaces the collections in the database with the ones in the file.
+  restore:
+    image: mongo:7
+    env_file: .env.backup
+    volumes: ["./backups:/backups:ro"]
+    entrypoint: ["sh", "-ec", 'mongorestore --uri="$$MONGO_URL" --drop --gzip --archive="/backups/$$1"', "restore"]
