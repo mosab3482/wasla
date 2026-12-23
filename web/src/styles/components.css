@@ -46,7 +46,6 @@ input[type="range"] { width: 100%; }
 .segmented span { display: block; padding: 6px 14px; border-radius: 10px; font-weight: 600; transition: background-color 0.15s; }
 .segmented label:hover span { background: color-mix(in srgb, var(--ink) 6%, transparent); }
 .segmented input:checked + span { background: var(--surface); color: var(--accent); box-shadow: 0 1px 3px rgb(0 0 0 / 0.16); }
-[data-theme="dark"] .segmented input:checked + span { background: #2b3935; }
 :is(.segmented, .chips) input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 1px; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -135,7 +134,6 @@ dialog::backdrop { background: rgb(8 14 12 / 0.55); }
 .toasts { position: fixed; z-index: 30; bottom: 22px; inset-inline: 16px; display: grid; justify-items: center; pointer-events: none; }
 .toast { display: flex; align-items: center; gap: 14px; max-width: 560px; padding: 10px 10px 10px 18px; border-radius: 14px; background: var(--asphalt); color: #fff; box-shadow: 0 10px 34px rgb(0 0 0 / 0.3); pointer-events: auto; animation: rise 0.28s var(--ease); overflow-wrap: anywhere; }
 [dir="rtl"] .toast { padding: 10px 18px 10px 10px; }
-[data-theme="dark"] .toast { background: #2a3632; }
 .toast button { border: 0; background: none; color: var(--detour); font-weight: 750; padding: 6px 8px; border-radius: 8px; }
 .toast button:hover { background: rgb(255 255 255 / 0.12); }
 .toast .toast-close { color: #fff; }
@@ -227,7 +225,6 @@ thead th { color: var(--ink-2); font-weight: 650 !important; }
 .ticks { display: flex; margin-top: 6px; }
 .ticks span { flex: 1; min-width: 0; display: flex; justify-content: center; white-space: nowrap; font-size: 0.84rem; color: var(--ink-2); }
 .tooltip { position: absolute; bottom: 100%; translate: -50% 26px; padding: 7px 12px; border-radius: 10px; background: var(--asphalt); color: #fff; display: grid; justify-items: center; line-height: 1.35; pointer-events: none; white-space: nowrap; box-shadow: 0 6px 18px rgb(0 0 0 / 0.25); }
-[data-theme="dark"] .tooltip { background: #33413c; }
 .tooltip span { font-size: 0.88rem; opacity: 0.85; }
 .bars { display: grid; gap: 8px; align-content: start; }
 .bars ul { display: grid; gap: 7px; }

@@ -1,6 +1,5 @@
 /* Standalone pages for visitors: password, preview, closed and missing links. */
-:root { color-scheme: light dark; --page: #eef1f0; --text: #51605a; }
-@media (prefers-color-scheme: dark) { :root { --page: #101615; --text: #9dada6; } }
+:root { color-scheme: only light; --page: #eef1f0; --text: #51605a; }
 * { box-sizing: border-box; margin: 0; }
 body {
   min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: 28px; padding: 24px;

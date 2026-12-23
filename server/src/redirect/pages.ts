@@ -85,6 +85,7 @@ function layout(language: Language, title: string, body: string, tone: "route" |
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="only light">
 <meta name="robots" content="noindex">
 <title>${escape(title)} | Wasla</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">

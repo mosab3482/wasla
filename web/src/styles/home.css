@@ -38,7 +38,6 @@
 
 /* The road. It leaves the first sign, has an exit for every section, and ends at the last sign. */
 .journey { --rail: 156px; --road: 18px; --edge: 30px; --dim: #cdd7d3; --lit: var(--sign); position: relative; display: grid; gap: 148px; width: 100%; max-width: 1220px; margin-inline: auto; padding-inline-start: var(--rail); }
-[data-theme="dark"] .journey { --dim: #26312e; --lit: #1b9470; }
 .journey-road { position: absolute; inset-block: -104px; inset-inline-start: var(--edge); width: var(--road); background: var(--dim); }
 .journey-road i { display: block; height: 100%; background: var(--lit); transform-origin: top; }
 .leg { position: relative; display: grid; gap: 34px; }
@@ -47,7 +46,8 @@
 :lang(ar) .leg h2, :lang(ar) .destinations h2 { font-size: clamp(1.75rem, 3.5vw, 2.8rem); letter-spacing: 0; line-height: 1.4; }
 .leg header p { font-size: 1.13rem; max-width: 62ch; color: var(--ink-2); }
 .turnoff { position: absolute; inset-inline-start: calc(var(--edge) - var(--rail)); top: -34px; width: 112px; height: 86px; }
-.turnoff-arm { position: absolute; inset-block: 0 21px; inset-inline: 0 26px; border: 0 solid var(--lit); border-inline-start-width: var(--road); border-block-end-width: var(--road); border-end-start-radius: 46px; }
+/* The clip hides a hairline that browsers draw along the zero-width top border. */
+.turnoff-arm { clip-path: inset(2px 0 0); position: absolute; inset-block: 0 21px; inset-inline: 0 26px; border: 0 solid var(--lit); border-inline-start-width: var(--road); border-block-end-width: var(--road); border-end-start-radius: 46px; }
 .turnoff-arrow { position: absolute; bottom: 7px; inset-inline-end: 0; width: 30px; height: 46px; background: var(--lit); clip-path: polygon(0 0, 100% 50%, 0 100%); }
 [dir="rtl"] .turnoff-arrow { transform: scaleX(-1); }
 
@@ -72,7 +72,6 @@
 .live-link .qr { width: 176px; border: 1px solid var(--line); }
 .live-link > div { display: grid; gap: 14px; flex: 1 1 280px; }
 .board { padding: 24px 30px 14px; border-radius: 22px; background: #0c1210; color: #edf4f1; }
-[data-theme="dark"] .board { background: #070b0a; border: 1px solid #26312e; }
 .board-state { display: flex; align-items: center; gap: 10px; font-weight: 700; color: #a9bab3; }
 .board-state::before { content: ""; width: 10px; height: 10px; border-radius: 50%; border: 2px solid currentColor; }
 .board-state.on { color: #63dcb4; }

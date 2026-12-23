@@ -19,7 +19,7 @@ export const ar: Dictionary = {
   },
   nav: {
     home: "الرئيسية", links: "الروابط", developers: "المطورون", account: "الحساب", menu: "القائمة الرئيسية", search: "ابحث أو انتقل إلى",
-    toLight: "التبديل إلى المظهر الفاتح", toDark: "التبديل إلى المظهر الداكن", language: "English", languageLabel: "التبديل إلى الإنجليزية",
+    language: "English", languageLabel: "التبديل إلى الإنجليزية",
   },
   create: {
     label: "الرابط المراد اختصاره", placeholder: "الصق رابطاً طويلاً", submit: "اختصر", submitting: "جارٍ الاختصار…",

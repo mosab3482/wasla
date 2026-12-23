@@ -101,7 +101,6 @@
 .developers { gap: 34px; }
 .developers section { display: grid; gap: 14px; }
 .code { position: relative; border-radius: 14px; background: var(--asphalt); color: #fff; }
-[data-theme="dark"] .code { background: #0a0f0d; }
 .code pre { overflow-x: auto; padding: 20px 60px 20px 22px; line-height: 1.7; }
 .code .icon-button { position: absolute; top: 9px; right: 9px; color: #fff; }
 .code .icon-button:hover { background: rgb(255 255 255 / 0.15); color: #fff; }
@@ -116,7 +115,6 @@
 .operation summary b { font: 700 0.86rem var(--mono); color: var(--accent); }
 .operation summary b.delete { color: var(--danger); }
 .operation summary b:is(.post, .patch) { color: #1f5cb0; }
-[data-theme="dark"] .operation summary b:is(.post, .patch) { color: #7fb0f5; }
 .operation > div { padding: 2px 8px 18px; display: grid; gap: 12px; }
 .operation td p { color: var(--ink-2); font-size: 0.93rem; }
 .operation th { width: 13rem; }

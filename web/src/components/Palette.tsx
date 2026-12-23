@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Code2, Home, KeyRound, Languages, Link2, List, Moon, Search, Upload } from "lucide-react";
+import { Code2, Home, KeyRound, Languages, Link2, List, Search, Upload } from "lucide-react";
 import { useDeferredValue, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useNavigate } from "react-router";
 import { api } from "../api.ts";
@@ -31,7 +31,7 @@ export function Palette({ open, onClose }: { open: boolean; onClose(): void }) {
 }
 
 function PaletteBody({ onClose }: { onClose(): void }) {
-  const { t, toggleLang, toggleTheme, theme } = usePrefs();
+  const { t, toggleLang } = usePrefs();
   const navigate = useNavigate();
   const [text, setText] = useState("");
   const [active, setActive] = useState(0);
@@ -49,7 +49,6 @@ function PaletteBody({ onClose }: { onClose(): void }) {
     { id: "account", group: t.palette.pages, text: t.nav.account, icon: KeyRound, run: go("/app/account") },
     { id: "developers", group: t.palette.pages, text: t.nav.developers, icon: Code2, run: go("/developers") },
     { id: "import", group: t.palette.commands, text: t.links.importCsv, icon: Upload, run: go("/app/import") },
-    { id: "theme", group: t.palette.commands, text: theme === "dark" ? t.nav.toLight : t.nav.toDark, icon: Moon, run: toggleTheme },
     { id: "language", group: t.palette.commands, text: t.nav.languageLabel, icon: Languages, run: toggleLang },
   ];
   const found: Item[] = (query ? (links.data?.items ?? []) : []).slice(0, 8).map((link) => ({

@@ -11,7 +11,7 @@ export const en = {
   },
   nav: {
     home: "Home", links: "Links", developers: "Developers", account: "Account", menu: "Main", search: "Search or jump to",
-    toLight: "Switch to light theme", toDark: "Switch to dark theme", language: "العربية", languageLabel: "Switch to Arabic",
+    language: "العربية", languageLabel: "Switch to Arabic",
   },
   create: {
     label: "Link to shorten", placeholder: "Paste a long link", submit: "Shorten", submitting: "Shortening…",

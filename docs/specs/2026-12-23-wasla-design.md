@@ -28,7 +28,7 @@ Confirmed by running it, not only by reading it:
 - Shorten a link immediately, without an account, in a workspace only that visitor can see.
 - Keep redirecting when Redis is down.
 - Three things people remember: live clicks, the redirect X-ray, and routing with a simulator.
-- Arabic and English as equals, with correct right-to-left layout. Light and dark.
+- Arabic and English as equals, with correct right-to-left layout. One light appearance, on every device.
 - A documented API, and tests that run against real MongoDB and Redis.
 
 ## Non-goals

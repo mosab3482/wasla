@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Link, NavLink, Route, Routes, useLocation } from "react-router";
 import { ErrorBoundary } from "./components/ErrorBoundary.tsx";
 import { Palette } from "./components/Palette.tsx";
-import { Button, LanguageButton, ThemeButton } from "./components/ui.tsx";
+import { Button, LanguageButton } from "./components/ui.tsx";
 import { AccountPage } from "./pages/Account.tsx";
 import { DevelopersPage } from "./pages/Developers.tsx";
 import { HomePage } from "./pages/Home.tsx";
@@ -52,7 +52,6 @@ export function App() {
             <Search aria-hidden /><kbd dir="ltr">Ctrl K</kbd>
           </button>
           <LanguageButton />
-          <ThemeButton />
         </div>
       </header>
       <Palette open={palette} onClose={() => setPalette(false)} />

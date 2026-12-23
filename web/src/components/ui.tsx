@@ -1,4 +1,4 @@
-import { Check, Copy, Languages, Moon, Sun, X } from "lucide-react";
+import { Check, Copy, Languages, X } from "lucide-react";
 import { createContext, use, useCallback, useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { usePrefs } from "../prefs.tsx";
 
@@ -136,15 +136,6 @@ export function LanguageButton() {
       <Languages aria-hidden />
       <span>{t.nav.language}</span>
     </button>
-  );
-}
-
-export function ThemeButton() {
-  const { t, theme, toggleTheme } = usePrefs();
-  return (
-    <IconButton label={theme === "dark" ? t.nav.toLight : t.nav.toDark} onClick={toggleTheme}>
-      {theme === "dark" ? <Sun aria-hidden /> : <Moon aria-hidden />}
-    </IconButton>
   );
 }
 

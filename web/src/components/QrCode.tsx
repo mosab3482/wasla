@@ -4,7 +4,6 @@ import { usePrefs } from "../prefs.tsx";
 import { qrPath } from "../qr.ts";
 import { Dialog } from "./ui.tsx";
 
-/** Always dark on white, in both themes: inverted codes do not scan everywhere. */
 export function QrCode({ text, label }: { text: string; label: string }) {
   const { path, size } = useMemo(() => qrPath(text), [text]);
   return (

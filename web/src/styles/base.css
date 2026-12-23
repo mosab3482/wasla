@@ -32,27 +32,8 @@
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --sans: "Overpass", "Noto Kufi Arabic", system-ui, sans-serif;
   --mono: "Overpass Mono", "Noto Kufi Arabic", ui-monospace, monospace;
-  color-scheme: light;
-}
-:root[data-theme="dark"] {
-  --bg: #101615;
-  --surface: #18201e;
-  --sunken: #1f2926;
-  --ink: #e9efec;
-  --ink-2: #9dada6;
-  --line: #2d3935;
-  --field-line: #6c7d76;
-  --accent: #4fcca3;
-  --accent-wash: #17392f;
-  --danger: #ff8a80;
-  --warn-ink: #ffd666;
-  --warn-wash: #35290a;
-  --series: #1fa67d;
-  --mongo: #4d8fe6;
-  --waiting: #d28e05;
-  --background: #56645e;
-  --level-0: #222c29; --level-1: #17463a; --level-2: #17614c; --level-3: #1a8262; --level-4: #2ea982; --level-5: #74dcb9;
-  color-scheme: dark;
+  /* "only" also stops browsers that darken pages by themselves. */
+  color-scheme: only light;
 }
 
 *, ::before, ::after { box-sizing: border-box; }
