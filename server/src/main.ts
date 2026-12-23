@@ -5,7 +5,8 @@ import { loadConfig } from "./config.ts";
 import { log, reason } from "./lib/log.ts";
 import { startServices } from "./services.ts";
 
-const SHUTDOWN_MS = 10_000;
+/** Shorter than the 10 seconds Docker waits before it kills a container. */
+const SHUTDOWN_MS = 8_000;
 
 async function main(): Promise<void> {
   const config = loadConfig(process.env);
