@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { parseCsv, toCsv } from "./csv.ts";
-import { bucketOf, resolveRoute } from "./routing.ts";
+import { bucketOf, influence, resolveRoute } from "./routing.ts";
 import { checkSlug, generateSlug } from "./slug.ts";
 import type { Condition, Rule, Visitor } from "./types.ts";
 import { normalizeDestination } from "./url.ts";
@@ -154,6 +154,36 @@ describe("resolveRoute", () => {
     const ids = Array.from({ length: 20_000 }, (_, i) => `visitor-${i}`);
     const both = ids.filter((id) => bucketOf(id, "a") < 50 && bucketOf(id, "b") < 50).length;
     assert.ok(Math.abs(both / ids.length - 0.25) < 0.015, `got ${both / ids.length}`);
+  });
+
+  describe("influence", () => {
+    const night: Condition = { kind: "time", from: "22:00", to: "07:00", days: [0, 1, 2, 3, 4, 5, 6], timeZone: "UTC" };
+    const example = link(
+      rule("ios", [{ kind: "os", in: ["ios"] }]),
+      rule("arabic", [{ kind: "language", in: ["ar"] }, { kind: "device", in: ["desktop"] }]),
+      rule("late", [night]),
+      rule("half", [{ kind: "share", percent: 50 }]),
+    );
+    const windows: Visitor = { id: "v1", device: "desktop", os: "windows", language: "ar" };
+    const android: Visitor = { id: "v1", device: "mobile", os: "android", language: "ar" };
+
+    test("an earlier rule that matches decides before the time or the share is asked", () => {
+      assert.deepEqual(influence("time", example, windows, noon), { matters: false, decidedBy: "arabic" });
+      assert.deepEqual(influence("share", example, windows, noon), { matters: false, decidedBy: "arabic" });
+    });
+
+    test("both matter to a visitor who gets that far, whether or not the rule matches now", () => {
+      const lateEvening = new Date("2026-06-03T23:00:00Z");
+      assert.deepEqual(influence("time", example, android, noon), { matters: true, decidedBy: null });
+      assert.deepEqual(influence("time", example, android, lateEvening), { matters: true, decidedBy: null });
+      assert.deepEqual(influence("share", example, android, noon), { matters: true, decidedBy: null });
+      assert.deepEqual(influence("share", example, android, lateEvening), { matters: false, decidedBy: "late" });
+    });
+
+    test("a rule whose other conditions fail is out of reach", () => {
+      const tablets = link(rule("tablets", [{ kind: "device", in: ["tablet"] }, night]), rule("empty", []));
+      assert.deepEqual(influence("time", tablets, android, noon), { matters: false, decidedBy: null });
+    });
   });
 });
 

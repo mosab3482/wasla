@@ -22,6 +22,24 @@ export function resolveRoute(
   return { to: link.destination, ruleId: null, steps };
 }
 
+/**
+ * Whether changing only the time, or only the person, could change where this visitor goes.
+ * When a rule higher up has already decided, `decidedBy` names it.
+ */
+export function influence(
+  kind: Condition["kind"],
+  link: { rules: Rule[] },
+  visitor: Visitor,
+  now: Date,
+): { matters: boolean; decidedBy: string | null } {
+  for (const rule of link.rules) {
+    const others = rule.when.filter((condition) => condition.kind !== kind);
+    if (rule.when.length === 0 || !others.every((condition) => check(condition, rule.id, visitor, now).passed)) continue;
+    return others.length < rule.when.length ? { matters: true, decidedBy: null } : { matters: false, decidedBy: rule.id };
+  }
+  return { matters: false, decidedBy: null };
+}
+
 function check(condition: Condition, ruleId: string, visitor: Visitor, now: Date): CheckResult {
   switch (condition.kind) {
     case "device":

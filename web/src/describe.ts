@@ -24,7 +24,8 @@ export function describeActual(condition: Condition, actual: string, t: Dictiona
     case "device": return r.actual(r.devices[actual as keyof typeof r.devices]);
     case "os": return r.actual(r.systems[actual as keyof typeof r.systems]);
     case "language": return r.actual(f.language(actual) ?? t.link.unknown);
-    case "time": return r.actual(`${f.longWeekday(Number(actual[0]))} ${actual.slice(2)}`);
+    // The day only explains something when the rule asks about days.
+    case "time": return r.actual(condition.days.length === 7 ? actual.slice(2) : `${f.longWeekday(Number(actual[0]))} ${actual.slice(2)}`);
     case "share": return r.bucket(actual);
   }
 }

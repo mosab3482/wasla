@@ -21,7 +21,7 @@
 
 /* Fields */
 .field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; align-content: start; min-width: 0; }
-.field label { font-weight: 650; }
+.field label, .field-name { font-weight: 650; }
 .optional, .hint { color: var(--ink-2); font-weight: 450; }
 .hint { font-size: 0.92rem; }
 .field-error { color: var(--danger); font-size: 0.94rem; font-weight: 600; }
@@ -73,6 +73,7 @@ input[type="range"] { width: 100%; }
 .road .ramp {
   inset-inline-start: var(--x); top: var(--exit); width: 46px; height: calc(26px + var(--w) / 2); background: none;
   border: 0 solid var(--sign-dim); border-inline-start-width: var(--w); border-block-end-width: var(--w); border-end-start-radius: 28px;
+  clip-path: inset(1px 0 0); /* The empty top edge would otherwise show as a hairline. */
 }
 .arrow-exit { inset-inline-start: 57px; top: 50%; width: 19px; height: 32px; translate: 0 -50%; clip-path: polygon(0 0, 100% 50%, 0 100%); }
 [dir="rtl"] .arrow-exit { transform: scaleX(-1); }
@@ -80,7 +81,7 @@ input[type="range"] { width: 100%; }
 .arrow-end { inset-inline-start: calc(var(--x) + var(--w) / 2 - 16px); top: 50%; width: 32px; height: 21px; clip-path: polygon(0 0, 100% 0, 50% 100%); }
 .junction :is(.passed, .taken) .trunk-in, .junction .passed .trunk-out, .junction .taken :is(.arrow-exit, .arrow-end), .junction.undecided .road i:not(.ramp) { background: var(--on); }
 .junction .taken .ramp, .junction.undecided .ramp { border-color: var(--on); z-index: 1; }
-.junction .passed .trunk-out { z-index: 1; }
+.junction .passed .trunk-out, .junction .taken .trunk-in { z-index: 1; }
 .place { display: grid; padding-block: 8px; min-width: 0; }
 .via { color: var(--sign-text); font-size: 0.97rem; line-height: 1.45; }
 .to { font-size: 1.22rem; font-weight: 750; line-height: 1.4; overflow-wrap: anywhere; color: var(--sign-text); transition: color 0.35s; }
@@ -198,8 +199,10 @@ thead th { color: var(--ink-2); font-weight: 650 !important; }
 
 /* Simulator */
 .simulator { display: grid; gap: 18px; }
-.simulator-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 14px; }
-.simulator-controls .field { min-width: 150px; }
+.simulator-controls { display: flex; flex-wrap: wrap; align-items: start; gap: 16px 22px; }
+.simulator-controls .field { min-width: 150px; max-width: 30ch; justify-items: start; }
+.simulator-controls .field:has(.segmented) { max-width: 100%; }
+.simulator-controls select { width: 100%; }
 .reason { display: grid; gap: 8px; align-content: start; }
 .reason ul { display: grid; gap: 8px; }
 .reason li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; }
