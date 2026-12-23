@@ -53,7 +53,8 @@ function sampleClicks(linkId: Types.ObjectId, count: number, rules: Rule[], now:
     const age = Math.floor(30 * Math.random() ** 1.25); // A little more traffic in recent days.
     const at = new Date(now - age * DAY);
     at.setUTCHours(pick(hours)[1], Math.random() * 60, Math.random() * 60, 0);
-    if (at.getTime() > now) at.setTime(at.getTime() - DAY);
+    // Today is not over yet. Spread its remaining hours over the month, or yesterday would stand out.
+    if (at.getTime() > now) at.setTime(at.getTime() - Math.ceil(Math.random() * 29) * DAY);
     return {
       linkId, at, device, os, browser,
       visitor: visitors[Math.floor(Math.random() * visitors.length)]!,
