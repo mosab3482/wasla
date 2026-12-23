@@ -8,6 +8,9 @@
 
 موقع لاختصار الروابط يريك كيف يعمل من الداخل.
 
+**[wasla-qjw7.onrender.com](https://wasla-qjw7.onrender.com)**<br>
+ينام الخادم المجاني حين لا يزوره أحد، لذلك قد يستغرق فتح أول صفحة نحو دقيقة.
+
 [![CI](https://github.com/mosab3482/wasla/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mosab3482/wasla/actions/workflows/ci.yml) [![MIT License](https://img.shields.io/badge/license-MIT-00674b)](LICENSE)
 
 [التشغيل](#التشغيل) · [قرارات التصميم](#قرارات-التصميم-وثمنها) · [شيفرة تستحق القراءة](#شيفرة-تستحق-القراءة) · [المطوّر](#المطوّر) · [Read in English](README.md)

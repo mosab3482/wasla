@@ -6,9 +6,12 @@
 
 A link shortener that shows its work.
 
+**[wasla-qjw7.onrender.com](https://wasla-qjw7.onrender.com)**<br>
+The free server sleeps when nobody visits, so the first page can take about a minute.
+
 [![CI](https://github.com/mosab3482/wasla/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mosab3482/wasla/actions/workflows/ci.yml) [![MIT License](https://img.shields.io/badge/license-MIT-00674b)](LICENSE)
 
-[Try it](#try-it) · [Decisions](#decisions-and-what-they-cost) · [Code worth reading](#code-worth-reading) · [Author](#author) · [اقرأ بالعربية](README.ar.md)
+[Run it](#run-it-yourself) · [Decisions](#decisions-and-what-they-cost) · [Code worth reading](#code-worth-reading) · [Author](#author) · [اقرأ بالعربية](README.ar.md)
 
 </div>
 
@@ -24,7 +27,7 @@ road signs that inspired it.
 Built with TypeScript, Node.js 24, Express 5, MongoDB, Redis, React 19 and Docker. More than 100 tests
 run on every pull request, nearly half of them against real MongoDB and Redis servers.
 
-## Try it
+## Run it yourself
 
 You need Docker.
 

@@ -18,9 +18,9 @@ services:
           property: connectionString
       - key: APP_SECRET
         generateValue: true
-      # A starting point. If the log warns about TRUST_PROXY after your first visit, use the number it saw.
+      # The number the log reported on Render. It warns again after a restart if this ever changes.
       - key: TRUST_PROXY
-        value: "1"
+        value: "3"
 
   - type: keyvalue
     name: wasla-cache
