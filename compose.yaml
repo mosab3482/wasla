@@ -1,0 +1,47 @@
+# Everything Wasla needs, for one machine: docker compose up --build
+name: wasla
+services:
+  app:
+    build: .
+    ports: ["${PORT:-5000}:5000"]
+    environment:
+      MONGO_URL: mongodb://mongo:27017/wasla
+      REDIS_URL: redis://redis:6379
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:${PORT:-5000}}
+      # Set these two in .env when you put Wasla on the internet. See README.md.
+      NODE_ENV: ${NODE_ENV:-development}
+      APP_SECRET: ${APP_SECRET:-}
+      TRUST_PROXY: ${TRUST_PROXY:-0}
+    depends_on:
+      mongo: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+  # The databases are not published: only the app can reach them.
+  mongo:
+    image: mongo:7
+    volumes: [mongo_data:/data/db]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    # A cache: nothing to keep on disk, and the oldest entries make room for new ones.
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+
+volumes:
+  mongo_data:

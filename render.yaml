@@ -1,0 +1,27 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+# MongoDB is not part of Render. Create a free cluster at MongoDB Atlas and paste its address when asked.
+services:
+  - type: web
+    name: wasla
+    runtime: docker
+    plan: free
+    healthCheckPath: /health/ready
+    envVars:
+      - key: MONGO_URL
+        sync: false
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: wasla-cache
+          property: connectionString
+      - key: APP_SECRET
+        generateValue: true
+      # A starting point. If the log warns about TRUST_PROXY after your first visit, use the number it saw.
+      - key: TRUST_PROXY
+        value: "1"
+
+  - type: keyvalue
+    name: wasla-cache
+    plan: free
+    maxmemoryPolicy: allkeys-lru
+    ipAllowList: []

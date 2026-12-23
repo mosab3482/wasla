@@ -1,0 +1,23 @@
+/* Overpass is derived from Highway Gothic, the lettering of road signs. SIL Open Font License, see OFL.txt. */
+@font-face {
+  font-family: "Overpass";
+  src: url("overpass.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  ascent-override: 98%;
+  descent-override: 28%;
+}
+@font-face {
+  font-family: "Overpass Mono";
+  src: url("overpass-mono.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Noto Kufi Arabic";
+  src: url("noto-kufi-arabic.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  size-adjust: 92%;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC;
+}

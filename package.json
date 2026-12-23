@@ -1,29 +1,56 @@
 {
-  "name": "url-shortener",
-  "version": "1.0.0",
-  "description": "URL shortener with Redis cache-aside redirects, MongoDB storage and click tracking",
-  "homepage": "https://github.com/mosab3482/url-shortener#readme",
+  "name": "wasla",
+  "version": "2.0.0",
+  "private": true,
+  "description": "A link shortener that shows its work: live clicks, smart routing with a simulator, and a redirect X-ray that keeps working when Redis does not.",
+  "homepage": "https://github.com/mosab3482/wasla#readme",
   "bugs": {
-    "url": "https://github.com/mosab3482/url-shortener/issues"
+    "url": "https://github.com/mosab3482/wasla/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/mosab3482/url-shortener.git"
+    "url": "git+https://github.com/mosab3482/wasla.git"
   },
   "license": "MIT",
   "author": "Mosab Mohammed Alawad",
-  "type": "commonjs",
-  "main": "server.js",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
-    "start": "node server.js",
-    "dev": "node --watch server.js",
-    "test": "node --test test/*.test.js"
+    "start": "node server/src/main.ts",
+    "dev": "node --env-file-if-exists=.env --watch server/src/main.ts",
+    "dev:web": "vite web",
+    "build": "vite build web",
+    "typecheck": "tsc -p tsconfig.json && tsc -p web/tsconfig.json",
+    "services:up": "docker compose -f compose.test.yaml up -d --wait",
+    "services:down": "docker compose -f compose.test.yaml down -v",
+    "test:unit": "node --test \"shared/**/*.test.ts\" \"web/src/**/*.test.ts\"",
+    "test:integration": "node --test --test-concurrency=2 \"server/test/**/*.test.ts\"",
+    "test": "npm run test:unit && npm run test:integration"
   },
   "dependencies": {
-    "ejs": "^5.0.2",
-    "express": "^5.2.1",
-    "mongoose": "^9.5.0",
-    "redis": "^5.12.1",
-    "shortid": "^2.2.17"
+    "express": "^5.3.0",
+    "helmet": "^9.0.0",
+    "isbot": "^5.2.6",
+    "mongoose": "^9.13.6",
+    "redis": "^6.4.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tanstack/react-query": "^5.108.9",
+    "@types/express": "^5.0.6",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "jsqr": "^1.4.0",
+    "lucide-react": "^1.95.0",
+    "qrcode-generator": "^2.0.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^8.5.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
   }
 }
