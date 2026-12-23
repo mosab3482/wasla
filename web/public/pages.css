@@ -25,5 +25,4 @@ button, .button {
 button:hover, .button:hover { background: #000; }
 :focus-visible { outline: 3px solid #ffc20e; outline-offset: 3px; }
 .wrong { font-weight: 700; }
-.wrong::before { content: "! "; }
 .home { color: var(--text); text-underline-offset: 4px; font-size: 1rem; }

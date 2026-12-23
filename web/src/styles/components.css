@@ -237,7 +237,7 @@ thead th { color: var(--ink-2); font-weight: 650 !important; }
 .bar-value { text-align: end; font-weight: 650; }
 .week { display: grid; gap: 10px; }
 .week header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; }
-.week-scroll { overflow-x: auto; }
+.week-scroll { position: relative; overflow-x: auto; }
 .week table { width: 100%; min-width: 520px; table-layout: fixed; border-collapse: separate; border-spacing: 2px; }
 .week th { font-weight: 500; font-size: 0.84rem; color: var(--ink-2); padding: 0; line-height: 1.4; white-space: nowrap; }
 .week tr > :first-child { width: 58px; text-align: start; }

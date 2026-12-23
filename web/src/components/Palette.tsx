@@ -9,6 +9,7 @@ interface Item {
   id: string;
   group: string;
   text: string;
+  detail?: string;
   icon: typeof Home;
   run(): void;
 }
@@ -52,7 +53,7 @@ function PaletteBody({ onClose }: { onClose(): void }) {
     { id: "language", group: t.palette.commands, text: t.nav.languageLabel, icon: Languages, run: toggleLang },
   ];
   const found: Item[] = (query ? (links.data?.items ?? []) : []).slice(0, 8).map((link) => ({
-    id: link.id, group: t.palette.links, text: `${link.title ? `${link.title} · ` : ""}/${link.slug}`, icon: Link2, run: go(`/app/links/${link.id}`),
+    id: link.id, group: t.palette.links, text: link.title || `/${link.slug}`, ...(link.title && { detail: `/${link.slug}` }), icon: Link2, run: go(`/app/links/${link.id}`),
   }));
   const items = [...fixed.filter((item) => item.text.toLowerCase().includes(query.toLowerCase())), ...found];
   const index = Math.min(active, items.length - 1);
@@ -82,7 +83,7 @@ function PaletteBody({ onClose }: { onClose(): void }) {
         {items.map((item, i) => (
           <li key={item.id} id={`palette-${item.id}`} role="option" aria-selected={i === index} onPointerMove={() => setActive(i)} onClick={() => choose(item)}>
             <item.icon aria-hidden />
-            <span dir="auto">{item.text}</span>
+            <span dir="auto">{item.text}</span>{item.detail && <bdi className="hint">{item.detail}</bdi>}
             <small>{item.group}</small>
           </li>
         ))}

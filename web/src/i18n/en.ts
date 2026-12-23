@@ -137,7 +137,7 @@ export const en = {
   },
   account: {
     title: "Account", guestTitle: "Keep this workspace", guestLead: "Add an email and password to open these links from another device. No confirmation email is sent, and a lost password cannot be reset.",
-    signInTitle: "Sign in", signInLead: "Links you made in this browser move to your account.", email: "Email", password: "Password", passwordHint: "At least 10 characters",
+    signInTitle: "Sign in", signInLead: "Links you made in this browser move to your account. API keys made here before signing in stop working.", email: "Email", password: "Password", passwordHint: "At least 10 characters",
     register: "Keep workspace", signIn: "Sign in", signOut: "Sign out", toSignIn: "I already have an account", toRegister: "Create an account instead",
     signedIn: (email: string) => `Signed in as ${email}`, moved: (f: string) => `${f} moved to your account`,
     keys: "API keys", keysLead: "For scripts and other programs. A key can manage links, but not this account.", keysNone: "No keys yet",

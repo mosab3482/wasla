@@ -140,7 +140,7 @@ describe("password", () => {
       const response = await owner.fetch(path);
       assert.equal(response.status, 200);
       assert.match(response.headers.get("content-security-policy")!, /form-action 'self' http: https:/);
-      assert.doesNotMatch(await response.text(), /hidden(?! until)/);
+      assert.doesNotMatch(await response.text(), /hidden/);
     }
     assert.equal((await unlock(owner, link.slug, "wrong")).status, 401);
     const response = await unlock(owner, link.slug, "open sesame");

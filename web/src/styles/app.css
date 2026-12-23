@@ -45,7 +45,7 @@
 .link-head .button { color: #fff; background: none; border-color: rgb(255 255 255 / 0.6); }
 .link-head .button:hover { background: var(--sign-deep); border-color: #fff; }
 .link-head .icon-button:hover { background: var(--sign-deep) !important; color: #fff; }
-.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); overflow-x: auto; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
 .tabs button { padding: 10px 16px; border: 0; border-bottom: 3px solid transparent; background: none; font-weight: 650; color: var(--ink-2); white-space: nowrap; }
 .tabs button:hover { color: var(--ink); }
 .tabs button[aria-current] { color: var(--accent); border-color: var(--accent); }
@@ -83,7 +83,7 @@
 .settings { gap: 18px; }
 .settings > .button { justify-self: start; }
 
-.table-scroll { overflow-x: auto; max-height: 420px; }
+.table-scroll { position: relative; overflow-x: auto; max-height: 420px; }
 .table-scroll table { width: 100%; }
 .table-scroll td { overflow-wrap: anywhere; }
 .import .card > .button { justify-self: start; }

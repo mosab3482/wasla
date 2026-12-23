@@ -54,8 +54,9 @@ const TEXT = {
     password: "Password",
     open: "Open link",
     preview: "This link leads to",
+    previewPrivate: "A private destination",
     previewOther: "Depending on your device, language or the time, it may lead to one of these instead:",
-    previewLocked: "The destination is hidden until you enter the password.",
+    previewLocked: "You will see where this link leads after you enter its password.",
     previewLimited: "This link allows a limited number of visits. You will see where it leads when you open it.",
     proceed: "Continue",
   },
@@ -67,8 +68,9 @@ const TEXT = {
     password: "كلمة المرور",
     open: "فتح الرابط",
     preview: "يقود هذا الرابط إلى",
+    previewPrivate: "وجهة غير معلنة",
     previewOther: "وقد يقودك إلى إحدى هذه الوجهات حسب جهازك أو لغتك أو الوقت:",
-    previewLocked: "الوجهة مخفية حتى تُدخل كلمة المرور.",
+    previewLocked: "ستعرف وجهة هذا الرابط بعد إدخال كلمة المرور.",
     previewLimited: "لهذا الرابط عدد زيارات محدود، وستعرف وجهته عندما تفتحه.",
     proceed: "متابعة",
   },
@@ -129,9 +131,10 @@ export function previewPage(slug: string, record: LinkRecord, language: Language
     : `${destination(record.destination)}${
         others.length ? `\n<p>${t.previewOther}</p>\n<ul>${others.map((to) => `<li>${destination(to)}</li>`).join("")}</ul>` : ""
       }`;
+  const title = hidden ? t.previewPrivate : t.preview;
   return layout(
     language,
-    t.preview,
-    `<h1>${t.preview}</h1>\n${body}\n<a class="button" rel="nofollow" href="/${encodeURIComponent(slug)}">${t.proceed}</a>`,
+    title,
+    `<h1>${title}</h1>\n${body}\n<a class="button" rel="nofollow" href="/${encodeURIComponent(slug)}">${t.proceed}</a>`,
   );
 }

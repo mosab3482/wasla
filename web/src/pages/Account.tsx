@@ -101,7 +101,7 @@ function Keys({ enabled }: { enabled: boolean }) {
               <li key={key.id}>
                 <span><strong dir="auto">{key.name}</strong> <code dir="ltr">{key.prefix}…</code></span>
                 <span className="hint">{t.account.keyUsed}: {key.lastUsedAt ? f.ago(key.lastUsedAt) : t.common.never}</span>
-                <Button kind="danger" onClick={() => revoke.mutate(key.id)}>{t.account.keyRevoke}</Button>
+                <Button kind="danger" onClick={() => revoke.mutate(key.id, { onSuccess: () => key.id === create.data?.id && create.reset() })}>{t.account.keyRevoke}</Button>
               </li>
             ))}
           </ul>
