@@ -60,5 +60,6 @@ export function toRecord(link: LinkDoc): LinkRecord {
     hasPassword: Boolean(link.passwordHash),
     expiresAt: link.expiresAt?.getTime() ?? null,
     maxClicks: link.maxClicks ?? null,
+    openHours: link.openHours ?? null,
   };
 }

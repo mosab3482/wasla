@@ -17,7 +17,12 @@ export const en = {
     label: "Link to shorten", placeholder: "Paste a long link", submit: "Shorten", submitting: "Shortening…",
     options: "More options", alias: "Custom alias", aliasHint: "Latin or Arabic letters, digits, - and _. It cannot be changed later.",
     title: "Title", tags: "Tags", tagsHint: "Separate with commas", expires: "Expires on", limit: "Click limit",
-    limitHint: "The link closes after this many visits", password: "Password", created: "Your short link is ready",
+    limitHint: "The link closes after this many visits",
+    devices: "A destination for each device", iphone: "Link for iPhone and iPad", android: "Link for Android",
+    devicesHint: "Any other device goes to the main link above. For other conditions, such as language or time, open the Routing tab on the link's page once it is created.",
+    hours: "Open only at set times", hoursHint: "Outside these times visitors see that the link is closed, and when it opens.",
+    hoursAllDay: "Open all day on the chosen days.", hoursOvernight: (to: string) => `Stays open until ${to} the next day.`,
+    password: "Password", created: "Your short link is ready",
   },
   home: {
     title: "Short links that know the way",
@@ -38,6 +43,7 @@ export const en = {
     controls: [
       ["Your own alias", "In English or Arabic: wasla/عرض-الصيف"],
       ["End date", "Closes on time, even while it is cached"],
+      ["Opening hours", "Works on the days and hours you set, and tells visitors when it opens"],
       ["Click limit", "Give it one visit and exactly one person gets through"],
       ["Password", "The destination stays hidden until it is entered"],
       ["Pause", "Close a link and open it again whenever you like"],
@@ -74,7 +80,7 @@ export const en = {
   links: {
     title: "Links", newLink: "New link", searchLabel: "Search links", searchPlaceholder: "Search by title, alias or destination",
     allStates: "All states", allTags: "All tags", sort: "Sort", sorts: { newest: "Newest", clicks: "Most clicks", recent: "Last clicked" },
-    states: { active: "Open", paused: "Paused", expired: "Expired", used_up: "Limit reached" },
+    states: { active: "Open", closed: "Closed now", paused: "Paused", expired: "Expired", used_up: "Limit reached" },
     empty: "No links yet", emptyHint: "Paste a long link above, or load sample data to see what a busy workspace looks like.",
     none: "No links match", noneHint: "Change the search or the filters.", clear: "Clear filters", sample: "Sample",
     sampleBanner: "The links marked “Sample” and their clicks are generated.", sampleRemove: "Remove sample data", sampleAdd: "Load sample data",

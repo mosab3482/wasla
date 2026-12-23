@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { parseCsv, toCsv } from "./csv.ts";
-import { bucketOf, influence, resolveRoute } from "./routing.ts";
+import { bucketOf, influence, isOpen, nextOpening, resolveRoute } from "./routing.ts";
 import { checkSlug, generateSlug } from "./slug.ts";
 import type { Condition, Rule, Visitor } from "./types.ts";
 import { normalizeDestination } from "./url.ts";
@@ -202,5 +202,36 @@ describe("csv", () => {
   test("what it writes, it can read", () => {
     const rows = [["عنوان", "x\ny"], ["1", 'q"q']];
     assert.deepEqual(parseCsv(toCsv(rows)), rows);
+  });
+});
+
+describe("opening hours", () => {
+  const riyadh = { from: "09:00", to: "17:00", days: [0, 1, 2, 3, 4], timeZone: "Asia/Riyadh" };
+  const at = (iso: string) => new Date(iso);
+
+  test("a link is open inside its hours, in the owner's time zone", () => {
+    assert.equal(isOpen(null, at("2026-06-03T00:00:00Z")), true);
+    assert.equal(isOpen(riyadh, at("2026-06-03T05:59:00Z")), false); // Wednesday 08:59
+    assert.equal(isOpen(riyadh, at("2026-06-03T06:00:00Z")), true);
+    assert.equal(isOpen(riyadh, at("2026-06-03T14:00:00Z")), false); // 17:00
+    assert.equal(isOpen(riyadh, at("2026-06-05T09:00:00Z")), false); // Friday
+  });
+
+  test("the next opening is today, tomorrow, or the next day on the list", () => {
+    assert.deepEqual(nextOpening(riyadh, at("2026-06-03T03:00:00Z")), { inDays: 0, day: 3, clock: "09:00" });
+    assert.deepEqual(nextOpening(riyadh, at("2026-06-03T15:00:00Z")), { inDays: 1, day: 4, clock: "09:00" });
+    assert.deepEqual(nextOpening(riyadh, at("2026-06-04T15:00:00Z")), { inDays: 3, day: 0, clock: "09:00" });
+    // 22:30 in UTC is already Thursday in Riyadh.
+    assert.deepEqual(nextOpening(riyadh, at("2026-06-03T22:30:00Z")), { inDays: 0, day: 4, clock: "09:00" });
+    assert.deepEqual(nextOpening({ ...riyadh, days: [3] }, at("2026-06-03T15:00:00Z")), { inDays: 7, day: 3, clock: "09:00" });
+  });
+
+  test("equal times mean the whole day, and a night can run past midnight", () => {
+    const friday = { from: "09:00", to: "09:00", days: [5], timeZone: "UTC" };
+    assert.equal(isOpen(friday, at("2026-06-05T03:00:00Z")), true);
+    assert.deepEqual(nextOpening(friday, at("2026-06-04T23:00:00Z")), { inDays: 1, day: 5, clock: "00:00" });
+    const night = { from: "22:00", to: "02:00", days: [3], timeZone: "UTC" };
+    assert.equal(isOpen(night, at("2026-06-04T01:59:00Z")), true);
+    assert.deepEqual(nextOpening(night, at("2026-06-04T02:00:00Z")), { inDays: 6, day: 3, clock: "22:00" });
   });
 });

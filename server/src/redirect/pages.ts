@@ -1,3 +1,5 @@
+import { nextOpening } from "../../../shared/routing.ts";
+import type { TimeWindow } from "../../../shared/types.ts";
 import type { LinkRecord } from "../cache/linkCache.ts";
 
 /**
@@ -104,6 +106,20 @@ ${body}
 export function noticePage(notice: Notice, language: Language): { status: number; html: string } {
   const { status, [language]: [title, text] } = NOTICES[notice];
   return { status, html: layout(language, title, `<h1>${title}</h1>\n<p>${text}</p>`, "closed") };
+}
+
+/** Names the weekday and the time zone, because the visitor may be in another one where it is already tomorrow. */
+export function closedPage(hours: TimeWindow, now: Date, language: Language): { status: number; html: string } {
+  const { inDays, day, clock } = nextOpening(hours, now);
+  const locale = language === "ar" ? "ar-u-nu-latn" : "en-GB";
+  // 4 January 1970 was a Sunday.
+  const weekday = new Intl.DateTimeFormat(locale, { weekday: "long", timeZone: "UTC" }).format(Date.UTC(1970, 0, 4 + day));
+  const zone = new Intl.DateTimeFormat(locale, { timeZone: hours.timeZone, timeZoneName: "long" })
+    .formatToParts(now).find((part) => part.type === "timeZoneName")!.value;
+  const [title, text] = language === "ar"
+    ? ["مغلق الآن", `يفتح هذا الرابط يوم ${weekday}${inDays === 7 ? " القادم" : ""} الساعة ${clock} (${zone}).`]
+    : ["Closed right now", `This link opens ${inDays === 7 ? "next" : "on"} ${weekday} at ${clock} (${zone}).`];
+  return { status: 403, html: layout(language, title!, `<h1>${title}</h1>\n<p>${escape(text!)}</p>`, "closed") };
 }
 
 export function passwordPage(slug: string, language: Language, wrong: boolean): string {

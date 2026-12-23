@@ -1,4 +1,4 @@
-import type { Rule } from "../../../shared/types.ts";
+import type { Rule, TimeWindow } from "../../../shared/types.ts";
 import { CircuitBreaker, CircuitOpenError, TimeoutError, type BreakerOptions } from "./circuitBreaker.ts";
 
 /** What the redirect path needs to know about a link. */
@@ -11,6 +11,7 @@ export interface LinkRecord {
   hasPassword: boolean;
   expiresAt: number | null;
   maxClicks: number | null;
+  openHours: TimeWindow | null;
 }
 
 /** The few key-value operations the cache uses, so tests and the X-ray can replace Redis. */

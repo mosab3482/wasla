@@ -76,8 +76,16 @@
 .condition-head { display: flex; align-items: center; gap: 10px; }
 .condition-head .hint { flex: none; }
 .condition-head select { width: auto; font-weight: 650; }
+.option-group { display: grid; gap: 12px; margin-top: 8px; padding-top: 18px; border-top: 1px solid var(--line); }
+.option-group.fields { gap: 16px 18px; }
+.option-group .check { justify-self: start; font-weight: 650; }
+.option-group > .hint { max-width: 75ch; }
 .time-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .time-fields > :nth-child(n + 3) { grid-column: 1 / -1; }
+@media (min-width: 700px) {
+  .option-group .time-fields { grid-template-columns: 160px 160px minmax(0, 300px); }
+  .option-group .time-fields > :nth-child(3) { grid-column: auto; }
+}
 .save-bar { position: sticky; bottom: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 10px 10px 18px; border-radius: 14px; background: var(--surface); border: 1px solid var(--field-line); box-shadow: 0 8px 26px rgb(0 0 0 / 0.16); }
 .save-bar span { margin-inline-end: auto; font-weight: 650; }
 .settings { gap: 18px; }

@@ -6,6 +6,13 @@ export const PRESETS = {
 } satisfies Record<string, [Device, OperatingSystem]>;
 export type Preset = keyof typeof PRESETS;
 
+/** The rules behind the two device fields of the create form. An empty field makes no rule. */
+export function deviceRules(links: { ios: string; android: string }): Rule[] {
+  return (["ios", "android"] as const)
+    .filter((os) => links[os])
+    .map((os) => ({ id: os, label: "", when: [{ kind: "os", in: [os] }], to: links[os] }));
+}
+
 /** Every full hour, plus the exact minutes at which one of the rules starts or stops. */
 export function clockChoices(rules: Rule[]): string[] {
   const hours = Array.from({ length: 24 }, (_, hour) => `${String(hour).padStart(2, "0")}:00`);

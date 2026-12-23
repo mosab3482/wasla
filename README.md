@@ -66,6 +66,8 @@ left out of the numbers.
 ## What else it does
 
 - Aliases in Arabic or English, end dates, passwords, pausing, tags and search
+- One link with a separate destination for iPhone and for Android, set while creating it
+- Opening hours: outside them visitors see when the link opens, in their language
 - Click limits that hold when many people arrive at once: 25 simultaneous visits to a link with a limit of 3 let exactly 3 through
 - Statistics by day, hour, source, system, browser and language. The chart also opens as a table
 - QR codes as SVG or PNG, CSV import with an explanation for every rejected row, CSV export

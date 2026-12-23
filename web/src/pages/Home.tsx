@@ -143,7 +143,7 @@ function LiveStop() {
 
 function ControlsStop() {
   const { t } = usePrefs();
-  const [active, setActive] = useState(2);
+  const [active, setActive] = useState(SIGNS.indexOf("hours"));
   return (
     <Stop title={t.home.controlTitle}>
       <div className="controls">

@@ -99,6 +99,38 @@ describe("closed links", () => {
     assert.equal((await owner.visit(link.slug)).status, 410);
   });
 
+  test("outside its opening hours a link says when it opens, and keeps its destination to itself", async () => {
+    const today = new Date().getUTCDay();
+    // Three days away, so the answer does not depend on when the test runs.
+    const openHours = { from: "09:00", to: "17:00", days: [(today + 3) % 7], timeZone: "UTC" };
+    const link = await owner.link({ destination: "https://example.com/hidden", password: "open sesame", openHours });
+    const opens = (language: string) => new Intl.DateTimeFormat(language, { weekday: "long", timeZone: "UTC" }).format(Date.now() + 3 * 86_400_000);
+    for (const path of [`/${link.slug}`, `/${link.slug}+`]) {
+      for (const language of ["en", "ar"]) {
+        const response = await server.browser({ language }).fetch(path);
+        const html = await response.text();
+        assert.equal(response.status, 403);
+        assert.ok(html.includes(opens(language)) && html.includes("09:00"), html);
+        assert.doesNotMatch(html, /hidden|password/);
+      }
+    }
+    const unlock = await owner.fetch(`/${link.slug}/unlock`, {
+      method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: "password=open+sesame",
+    });
+    assert.deepEqual([unlock.status, unlock.headers.get("location")], [403, null]);
+    assert.equal(await clicksOf(link.id), 0);
+  });
+
+  test("changing or removing the opening hours takes effect on the next visit", async () => {
+    const closed = { from: "09:00", to: "17:00", days: [(new Date().getUTCDay() + 3) % 7], timeZone: "UTC" };
+    const link = await owner.link({ openHours: { ...closed, from: "00:00", to: "00:00", days: [0, 1, 2, 3, 4, 5, 6] } });
+    assert.equal((await owner.visit(link.slug)).status, 302);
+    await owner.api("PATCH", `/links/${link.id}`, { openHours: closed });
+    assert.equal((await owner.visit(link.slug)).status, 403);
+    await owner.api("PATCH", `/links/${link.id}`, { openHours: null });
+    assert.equal((await owner.visit(link.slug)).status, 302);
+  });
+
   test("exactly as many people as allowed get through, however many arrive at once", async () => {
     const link = await owner.link({ maxClicks: 3 });
     const visits = await Promise.all(Array.from({ length: 25 }, () => server.browser().visit(link.slug)));

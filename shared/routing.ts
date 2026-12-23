@@ -1,4 +1,4 @@
-import type { CheckResult, Condition, RouteDecision, Rule, RuleStep, Visitor } from "./types.ts";
+import type { CheckResult, Condition, RouteDecision, Rule, RuleStep, TimeWindow, Visitor } from "./types.ts";
 
 export const MAX_RULES = 10;
 export const MAX_CONDITIONS = 4;
@@ -80,7 +80,7 @@ export function localTime(now: Date, timeZone: string): LocalTime {
   return { day: WEEKDAYS.indexOf(parts.weekday!), clock: `${parts.hour}:${parts.minute}` };
 }
 
-function inWindow(window: { from: string; to: string; days: number[] }, local: LocalTime): boolean {
+function inWindow(window: TimeWindow, local: LocalTime): boolean {
   const { from, to, days } = window;
   const today = days.includes(local.day);
   if (from === to) return today;
@@ -88,6 +88,20 @@ function inWindow(window: { from: string; to: string; days: number[] }, local: L
   // Crosses midnight: the early hours belong to the day the window opened.
   const yesterday = days.includes((local.day + 6) % 7);
   return (today && local.clock >= from) || (yesterday && local.clock < to);
+}
+
+/** A link without opening hours is always open. */
+export function isOpen(hours: TimeWindow | null | undefined, now: Date): boolean {
+  return !hours || inWindow(hours, localTime(now, hours.timeZone));
+}
+
+/** When a closed link opens again, on the owner's calendar and clock. */
+export function nextOpening(hours: TimeWindow, now: Date): { inDays: number; day: number; clock: string } {
+  const local = localTime(now, hours.timeZone);
+  const clock = hours.from === hours.to ? "00:00" : hours.from;
+  let inDays = local.clock < clock ? 0 : 1;
+  while (inDays < 7 && !hours.days.includes((local.day + inDays) % 7)) inDays++;
+  return { inDays, day: (local.day + inDays) % 7, clock };
 }
 
 /** Maps a visitor to 0-99, independently for each rule (FNV-1a with a final mix). */

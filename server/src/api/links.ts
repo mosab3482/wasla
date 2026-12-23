@@ -1,4 +1,5 @@
 import { Types, type QueryFilter, type SortOrder } from "mongoose";
+import { isOpen } from "../../../shared/routing.ts";
 import { generateSlug, checkSlug } from "../../../shared/slug.ts";
 import type { ImportResult, LinkDto, LinkPage, LinkState, Rule } from "../../../shared/types.ts";
 import { normalizeDestination } from "../../../shared/url.ts";
@@ -26,6 +27,7 @@ export function toDto(link: LinkDoc, publicUrl: URL): LinkDto {
     hasPassword: Boolean(link.passwordHash),
     expiresAt: link.expiresAt?.toISOString() ?? null,
     maxClicks: link.maxClicks ?? null,
+    openHours: link.openHours ?? null,
     clicks: link.clicks,
     lastClickAt: link.lastClickAt?.toISOString() ?? null,
     sample: link.sample,
@@ -38,18 +40,20 @@ function stateOf(link: LinkDoc, now: Date): LinkState {
   if (link.paused) return "paused";
   if (link.expiresAt && link.expiresAt <= now) return "expired";
   if (link.maxClicks != null && link.clicks >= link.maxClicks) return "used_up";
+  if (!isOpen(link.openHours, now)) return "closed";
   return "active";
 }
 
-/** The same rules as `stateOf`, as a query. */
-function stateFilter(state: LinkState, now: Date): QueryFilter<LinkDoc> {
+/** The same rules as `stateOf`, as a query. `closed` lists the links that are outside their opening hours. */
+function stateFilter(state: LinkState, now: Date, closed: Types.ObjectId[]): QueryFilter<LinkDoc> {
   const expired = { $and: [{ expiresAt: { $ne: null } }, { expiresAt: { $lte: now } }] };
   const usedUp = { $and: [{ maxClicks: { $ne: null } }, { $expr: { $gte: ["$clicks", "$maxClicks"] } }] };
   switch (state) {
     case "paused": return { paused: true };
     case "expired": return { paused: false, ...expired };
     case "used_up": return { paused: false, $nor: [expired], ...usedUp };
-    case "active": return { paused: false, $nor: [expired, usedUp] };
+    case "closed": return { paused: false, $nor: [expired, usedUp], _id: { $in: closed } };
+    case "active": return { paused: false, $nor: [expired, usedUp], _id: { $nin: closed } };
   }
 }
 
@@ -68,7 +72,12 @@ export class LinkService {
       filters.push({ $or: [{ slug: pattern }, { title: pattern }, { destination: pattern }, { tags: pattern }] });
     }
     if (query.tag) filters.push({ tags: query.tag });
-    if (query.state) filters.push(stateFilter(query.state, new Date()));
+    if (query.state) {
+      const now = new Date();
+      // Time zones are left to the one function that visits use too, not repeated as a query.
+      const timed = await Link.find({ ...mine, openHours: { $ne: null } }, { openHours: 1 }).lean();
+      filters.push(stateFilter(query.state, now, timed.filter((link) => !isOpen(link.openHours, now)).map((link) => link._id)));
+    }
 
     const filter: QueryFilter<LinkDoc> = { $and: filters };
     const sort: Record<string, SortOrder> = { [SORT_FIELDS[query.sort]]: -1, _id: -1 };
@@ -152,7 +161,7 @@ export class LinkService {
         const input: CreateLink = {
           destination: row.destination, slug: row.slug, title: row.title?.trim() ?? "",
           tags: (row.tags ?? []).map((tag) => tag.trim()).filter(Boolean),
-          rules: [], expiresAt: null, maxClicks: null, password: null,
+          rules: [], expiresAt: null, maxClicks: null, openHours: null, password: null,
         };
         result.created.push(await this.create(workspaceId, input));
       } catch (error) {

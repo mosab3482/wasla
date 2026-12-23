@@ -8,7 +8,7 @@ import { en } from "./i18n/en.ts";
 import { CLICK_RECORD } from "./record.ts";
 import { Click } from "../../server/src/db/models.ts";
 import { qrPath } from "./qr.ts";
-import { clockChoices, momentAt, PRESETS } from "./visitors.ts";
+import { clockChoices, deviceRules, momentAt, PRESETS } from "./visitors.ts";
 
 /** Draws the path the way the page does and reads it back with an independent decoder. */
 function scan(text: string): string | undefined {
@@ -76,4 +76,12 @@ test("a weekday and a clock time become a moment in this week", () => {
   const today = new Date(2026, 11, 31, 8, 15); // A Thursday, so Saturday falls in the next year.
   const saturday = momentAt(6, "22:30", today);
   assert.deepEqual([saturday.getFullYear(), saturday.getDate(), saturday.getDay(), saturday.getHours(), saturday.getMinutes()], [2027, 2, 6, 22, 30]);
+});
+
+test("the device fields send each phone to its own link and everyone else to the main one", () => {
+  const go = (rules: ReturnType<typeof deviceRules>) => Object.values(PRESETS).map(([device, os]) =>
+    resolveRoute({ destination: "main", rules }, { id: "v", device, os, language: "ar" }, new Date()).to);
+  assert.deepEqual(go(deviceRules({ ios: "apple", android: "google" })), ["apple", "google", "apple", "main", "main", "main"]);
+  assert.deepEqual(go(deviceRules({ ios: "", android: "google" })), ["main", "google", "main", "main", "main", "main"]);
+  assert.deepEqual(deviceRules({ ios: "", android: "" }), []);
 });
