@@ -186,6 +186,24 @@ of a MongoDB cluster, such as a free one from Atlas.
 | `TRUST_PROXY` | behind a proxy | How many proxies stand in front. The log warns if the first visit shows a different number |
 | `PORT` | no | 5000 unless set |
 
+### Backups
+
+A free Atlas cluster keeps no backups. Put its address in a file named `.env.backup`, as `MONGO_URL=...`,
+and add your own IP address to the cluster's access list. This then saves a copy in `backups/`:
+
+```bash
+docker compose -f compose.backup.yaml run --rm backup
+```
+
+To put a copy back in place of what the database holds now:
+
+```bash
+docker compose -f compose.backup.yaml run --rm restore wasla-2026-12-23-1830.gz
+```
+
+A copy contains account emails and password hashes, so keep it private. Git ignores both the file with
+the address and the folder.
+
 ## Author
 
 Mosab Mohammed Alawad: [LinkedIn](https://www.linkedin.com/in/mosab3482/), [GitHub](https://github.com/mosab3482)

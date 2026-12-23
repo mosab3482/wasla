@@ -1,6 +1,8 @@
 node_modules/
 web/dist/
 .env
+.env.backup
+backups/
 .prettierrc
 *.log
 .impeccable/
