@@ -5,6 +5,8 @@ services:
     name: wasla
     runtime: docker
     plan: free
+    # Render cannot move a service later. Put the MongoDB cluster in the same city.
+    region: frankfurt
     healthCheckPath: /health/ready
     envVars:
       - key: MONGO_URL
@@ -23,5 +25,6 @@ services:
   - type: keyvalue
     name: wasla-cache
     plan: free
+    region: frankfurt
     maxmemoryPolicy: allkeys-lru
     ipAllowList: []
