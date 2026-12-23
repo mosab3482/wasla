@@ -56,6 +56,7 @@ const TEXT = {
     preview: "This link leads to",
     previewOther: "Depending on your device, language or the time, it may lead to one of these instead:",
     previewLocked: "The destination is hidden until you enter the password.",
+    previewLimited: "This link allows a limited number of visits. You will see where it leads when you open it.",
     proceed: "Continue",
   },
   ar: {
@@ -68,6 +69,7 @@ const TEXT = {
     preview: "يقود هذا الرابط إلى",
     previewOther: "وقد يقودك إلى إحدى هذه الوجهات حسب جهازك أو لغتك أو الوقت:",
     previewLocked: "الوجهة مخفية حتى تُدخل كلمة المرور.",
+    previewLimited: "لهذا الرابط عدد زيارات محدود، وستعرف وجهته عندما تفتحه.",
     proceed: "متابعة",
   },
 } as const;
@@ -120,8 +122,10 @@ export function previewPage(slug: string, record: LinkRecord, language: Language
   const t = TEXT[language];
   const others = [...new Set(record.rules.map((rule) => rule.to))].filter((to) => to !== record.destination);
   const destination = (url: string) => `<bdi class="destination" dir="ltr">${escape(url)}</bdi>`;
-  const body = record.hasPassword
-    ? `<p>${t.previewLocked}</p>`
+  // Showing where a limited link goes would be a visit that is never counted.
+  const hidden = record.hasPassword ? t.previewLocked : record.maxClicks !== null ? t.previewLimited : null;
+  const body = hidden
+    ? `<p>${hidden}</p>`
     : `${destination(record.destination)}${
         others.length ? `\n<p>${t.previewOther}</p>\n<ul>${others.map((to) => `<li>${destination(to)}</li>`).join("")}</ul>` : ""
       }`;

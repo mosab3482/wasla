@@ -74,6 +74,15 @@ describe("accounts", () => {
     assert.equal((await guest.api("GET", "/me")).body.id, null);
   });
 
+  test("a key made as a guest does not become a key to the account signed in to", async () => {
+    const guest = server.browser();
+    await guest.link();
+    const { body: key } = await guest.api("POST", "/keys", { name: "left behind" });
+    assert.equal((await guest.api("POST", "/auth/sign-in", { ...account, email: "person@example.com" })).status, 200);
+    const bearer = { authorization: `Bearer ${key.token}` };
+    assert.equal((await server.browser().api("GET", "/links", undefined, bearer)).status, 401);
+  });
+
   test("wrong credentials look the same for known and unknown emails, and attempts are limited", async () => {
     const visitor = server.browser();
     const known = await visitor.api("POST", "/auth/sign-in", { email: "person@example.com", password: "nope" });

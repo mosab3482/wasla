@@ -115,6 +115,17 @@ describe("closed links", () => {
     assert.doesNotMatch(await response.text(), /secret/);
     assert.equal((await owner.visit(link.slug)).to, "https://example.com/secret");
   });
+
+  test("the preview page does not give away where a limited link goes, before or after its last visit", async () => {
+    const link = await owner.link({
+      maxClicks: 1, destination: "https://example.com/secret",
+      rules: [{ id: "a", label: "", when: [{ kind: "share", percent: 50 }], to: "https://example.org/secret" }],
+    });
+    for (let i = 0; i < 2; i++) {
+      assert.doesNotMatch(await (await server.browser().fetch(`/${link.slug}+`)).text(), /secret/);
+      await owner.visit(link.slug);
+    }
+  });
 });
 
 describe("password", () => {
@@ -135,6 +146,14 @@ describe("password", () => {
     const response = await unlock(owner, link.slug, "open sesame");
     assert.deepEqual([response.status, response.headers.get("location")], [303, "https://example.com/hidden"]);
     assert.equal(await clicksOf(link.id), 1);
+  });
+
+  test("a link deleted behind the cache's back does not open with a wrong password", async () => {
+    const link = await owner.link({ destination: "https://example.com/hidden", password: "open sesame" });
+    await owner.fetch(`/${link.slug}`);
+    await Link.deleteOne({ _id: link.id });
+    const response = await unlock(owner, link.slug, "wrong");
+    assert.deepEqual([response.status, response.headers.get("location")], [404, null]);
   });
 
   test("guessing is limited", async () => {

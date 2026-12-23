@@ -143,7 +143,7 @@ const account: Endpoint[] = [
       authService.describe(await authService.register(req, res, sessionOnly(auth), body.email, body.password)),
   }),
   endpoint({
-    method: "post", path: "/auth/sign-in", tag: "Account", summary: "Sign in. Links made as a guest move to the account",
+    method: "post", path: "/auth/sign-in", tag: "Account", summary: "Sign in. Links made as a guest move to the account; API keys made as a guest stop working",
     access: "public", limit: "signIn", body: signInSchema,
     handler: async ({ authService, req, res, auth, body }) => {
       const result = await authService.signIn(req, res, sessionOnly(auth), body.email, body.password);

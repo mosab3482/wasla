@@ -113,7 +113,8 @@ export class AuthService {
     if (!guest) return 0;
     const links = await Link.find({ workspaceId: guestId }).lean<LinkDoc[]>();
     await Link.updateMany({ workspaceId: guestId }, { $set: { workspaceId } }, { timestamps: false });
-    await Promise.all([ApiKey.updateMany({ workspaceId: guestId }, { $set: { workspaceId } }), Session.deleteMany({ workspaceId: guestId })]);
+    // A guest's keys end here. Moving them would let whoever used this browser before into the whole account.
+    await Promise.all([ApiKey.deleteMany({ workspaceId: guestId }), Session.deleteMany({ workspaceId: guestId })]);
     const moved = links.filter((link) => !link.deletedAt);
     // Cached entries carry the workspace that live clicks are sent to.
     await Promise.all(moved.map((link) => this.#services.cache.put(link.slug, { ...toRecord(link), workspaceId })));

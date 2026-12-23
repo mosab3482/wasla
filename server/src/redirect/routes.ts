@@ -47,9 +47,11 @@ export function redirectRoutes(services: Services): Router {
     if (problem) return notice(req, res, problem);
 
     const link = await Link.findOne({ slug, deletedAt: null }, { passwordHash: 1 }).lean();
+    // The cache can be behind. The database has the last word on whether there is still a link to open.
+    if (!link) return notice(req, res, "not_found");
     const password: unknown = (req.body as Record<string, unknown> | undefined)?.password;
-    const correct = await verifyPassword(typeof password === "string" ? password : "", link?.passwordHash);
-    if (link?.passwordHash && !correct) return page(res, 401, passwordPage(slug, languageOf(req), true));
+    const correct = await verifyPassword(typeof password === "string" ? password : "", link.passwordHash);
+    if (link.passwordHash && !correct) return page(res, 401, passwordPage(slug, languageOf(req), true));
 
     await send(req, res, slug, record!, trace, 303);
   });
