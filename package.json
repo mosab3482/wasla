@@ -25,7 +25,7 @@
     "typecheck": "tsc -p tsconfig.json && tsc -p web/tsconfig.json",
     "services:up": "docker compose -f compose.test.yaml up -d --wait",
     "services:down": "docker compose -f compose.test.yaml down -v",
-    "test:unit": "node --test \"shared/**/*.test.ts\"",
+    "test:unit": "node --test \"shared/**/*.test.ts\" \"web/src/**/*.test.ts\"",
     "test:integration": "node --test --test-concurrency=2 \"server/test/**/*.test.ts\"",
     "test": "npm run test:unit && npm run test:integration"
   },
@@ -38,9 +38,6 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@fontsource-variable/noto-kufi-arabic": "^5.3.1",
-    "@fontsource-variable/overpass": "^5.3.1",
-    "@fontsource-variable/overpass-mono": "^5.3.1",
     "@tanstack/react-query": "^5.108.9",
     "@types/express": "^5.0.6",
     "@types/node": "^24.19.5",
