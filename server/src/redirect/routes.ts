@@ -1,5 +1,5 @@
 import express, { Router, type Request, type Response } from "express";
-import { resolveRoute } from "../../../shared/routing.ts";
+import { isOpen, resolveRoute } from "../../../shared/routing.ts";
 import { checkSlug } from "../../../shared/slug.ts";
 import type { LinkRecord } from "../cache/linkCache.ts";
 import { Link } from "../db/models.ts";
@@ -7,7 +7,7 @@ import { keyedHash, verifyPassword } from "../lib/crypto.ts";
 import { log, reason } from "../lib/log.ts";
 import { clientNetwork, describeVisitor, type RequestVisitor } from "../lib/visitor.ts";
 import type { Services } from "../services.ts";
-import { noticePage, passwordPage, previewPage, type Language, type Notice } from "./pages.ts";
+import { closedPage, noticePage, passwordPage, previewPage, type Language, type Notice } from "./pages.ts";
 import { Trace } from "./trace.ts";
 
 /** Everything at the root of the site that is not the app: /:slug, /:slug+ and /:slug/unlock. */
@@ -23,8 +23,8 @@ export function redirectRoutes(services: Services): Router {
     const trace = new Trace();
     const { record, servedFrom, filled } = await resolver.lookup(checked.slug, trace);
     void filled;
-    const problem = record ? closedBecause(record, new Date()) : "not_found";
-    if (problem) return notice(req, res, problem);
+    const refusal = refuse(record, new Date(), languageOf(req));
+    if (refusal) return page(res, refusal.status, refusal.html);
 
     if (preview) return page(res, 200, previewPage(checked.slug, record!, languageOf(req)));
     if (record!.hasPassword) return page(res, 200, passwordPage(checked.slug, languageOf(req), false));
@@ -43,8 +43,8 @@ export function redirectRoutes(services: Services): Router {
 
     const trace = new Trace();
     const { record } = await resolver.lookup(slug, trace);
-    const problem = record ? closedBecause(record, new Date()) : "not_found";
-    if (problem) return notice(req, res, problem);
+    const refusal = refuse(record, new Date(), languageOf(req));
+    if (refusal) return page(res, refusal.status, refusal.html);
 
     const link = await Link.findOne({ slug, deletedAt: null }, { passwordHash: 1 }).lean();
     // The cache can be behind. The database has the last word on whether there is still a link to open.
@@ -90,9 +90,12 @@ export function redirectRoutes(services: Services): Router {
   return router;
 }
 
-function closedBecause(record: LinkRecord, now: Date): Notice | null {
-  if (record.paused) return "paused";
-  if (record.expiresAt !== null && record.expiresAt <= now.getTime()) return "expired";
+/** The page to show when the link does not lead anywhere at this moment. */
+function refuse(record: LinkRecord | null, now: Date, language: Language): { status: number; html: string } | null {
+  if (!record) return noticePage("not_found", language);
+  if (record.paused) return noticePage("paused", language);
+  if (record.expiresAt !== null && record.expiresAt <= now.getTime()) return noticePage("expired", language);
+  if (record.openHours && !isOpen(record.openHours, now)) return closedPage(record.openHours, now, language);
   return null;
 }
 

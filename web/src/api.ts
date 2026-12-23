@@ -1,6 +1,6 @@
 import { QueryClient, useQuery } from "@tanstack/react-query";
 import type {
-  ApiKeyDto, ImportResult, LinkDto, LinkPage, LinkStats, Range, Rule, Scenario, StatusDto, TraceResult, WorkspaceDto,
+  ApiKeyDto, ImportResult, LinkDto, LinkPage, LinkStats, Range, Rule, Scenario, StatusDto, TimeWindow, TraceResult, WorkspaceDto,
 } from "../../shared/types.ts";
 import type { Dictionary } from "./i18n/en.ts";
 
@@ -48,6 +48,7 @@ export interface LinkInput {
   rules?: Rule[];
   expiresAt?: string | null;
   maxClicks?: number | null;
+  openHours?: TimeWindow | null;
   password?: string | null;
 }
 export interface LinkFilters {

@@ -76,7 +76,7 @@ export async function addSampleData(links: LinkService, workspaceId: string): Pr
   for (const [index, sample] of SAMPLES.entries()) {
     const { id } = await links.create(
       workspaceId,
-      { title: sample.title, destination: sample.destination, tags: sample.tags, rules: sample.rules, expiresAt: null, maxClicks: null, password: null },
+      { title: sample.title, destination: sample.destination, tags: sample.tags, rules: sample.rules, expiresAt: null, maxClicks: null, openHours: null, password: null },
       { sample: true, createdAt: new Date(now - 30 * DAY - index * 60_000) },
     );
     const clicks = sampleClicks(new Types.ObjectId(id), sample.clicks, sample.rules, now);

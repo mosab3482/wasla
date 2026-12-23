@@ -1,9 +1,11 @@
 import { useMutation } from "@tanstack/react-query";
 import { ChevronDown } from "lucide-react";
 import { useState, type FormEvent, type Ref } from "react";
-import type { LinkDto } from "../../../shared/types.ts";
+import type { LinkDto, TimeWindow } from "../../../shared/types.ts";
 import { api, errorField, errorText, refreshWorkspace, type LinkInput } from "../api.ts";
 import { usePrefs } from "../prefs.tsx";
+import { deviceRules } from "../visitors.ts";
+import { OpenHours } from "./OpenHours.tsx";
 import { Button, Field } from "./ui.tsx";
 
 /** Reads the optional fields that the create form and the settings form share. */
@@ -11,11 +13,13 @@ export function readLimits(data: FormData) {
   const text = (name: string) => String(data.get(name) ?? "").trim();
   const expires = text("expiresAt");
   const maxClicks = text("maxClicks");
+  const openHours = text("openHours");
   return {
     title: text("title"),
     tags: text("tags").split(/[,،]/).map((tag) => tag.trim()).filter(Boolean),
     expiresAt: expires ? new Date(expires).toISOString() : null,
     maxClicks: maxClicks ? Number(maxClicks) : null,
+    openHours: openHours ? (JSON.parse(openHours) as TimeWindow) : null,
   };
 }
 
@@ -28,11 +32,12 @@ export function CreateLink({ onCreated, options = false, inputRef }: { onCreated
     event.preventDefault();
     const form = event.currentTarget;
     const data = new FormData(form);
-    const slug = String(data.get("slug") ?? "").trim();
+    const text = (name: string) => String(data.get(name) ?? "").trim();
+    const slug = text("slug");
     const password = String(data.get("password") ?? "");
     const input: LinkInput = {
       destination: String(data.get("destination")),
-      ...(open && { ...readLimits(data), ...(slug && { slug }), ...(password && { password }) }),
+      ...(open && { ...readLimits(data), rules: deviceRules({ ios: text("ios"), android: text("android") }), ...(slug && { slug }), ...(password && { password }) }),
     };
     create.mutate(input, {
       onSuccess: (link) => {
@@ -44,9 +49,12 @@ export function CreateLink({ onCreated, options = false, inputRef }: { onCreated
     });
   };
 
-  const field = errorField(create.error);
+  // The server names a rule by its position; the form knows it by its device.
+  const reported = errorField(create.error);
+  const position = reported?.match(/^rules\.(\d+)\.to$/)?.[1];
+  const field = position ? create.variables?.rules?.[Number(position)]?.id : reported;
   const errorAt = (name: string) => (create.isError && field === name ? errorText(create.error, t) : undefined);
-  const known = ["destination", "slug", "expiresAt", "maxClicks", "password"];
+  const known = ["destination", "ios", "android", "slug", "expiresAt", "maxClicks", "password"];
   const mainError = create.isError && (!field || !known.includes(field) || field === "destination") ? errorText(create.error, t) : undefined;
 
   return (
@@ -64,11 +72,22 @@ export function CreateLink({ onCreated, options = false, inputRef }: { onCreated
             <ChevronDown aria-hidden />{t.create.options}
           </button>
           {open && (
-            <div className="fields three">
-              <Field label={t.create.alias} hint={t.create.aliasHint} error={errorAt("slug")}>{(ids) => <input {...ids} name="slug" type="text" dir="auto" autoComplete="off" spellCheck={false} />}</Field>
-              <LimitFields errorAt={errorAt} />
-              <Field label={t.create.password} error={errorAt("password")}>{(ids) => <input {...ids} name="password" type="password" autoComplete="new-password" />}</Field>
-            </div>
+            <>
+              <div className="option-group" role="group" aria-labelledby="by-device">
+                <h3 id="by-device">{t.create.devices}</h3>
+                <div className="fields two">
+                  <Field label={t.create.iphone} error={errorAt("ios")}>{(ids) => <input {...ids} name="ios" type="text" inputMode="url" dir="ltr" autoComplete="off" spellCheck={false} placeholder="apps.apple.com/app/…" />}</Field>
+                  <Field label={t.create.android} error={errorAt("android")}>{(ids) => <input {...ids} name="android" type="text" inputMode="url" dir="ltr" autoComplete="off" spellCheck={false} placeholder="play.google.com/store/apps/…" />}</Field>
+                </div>
+                <p className="hint">{t.create.devicesHint}</p>
+              </div>
+              <div className="option-group fields three">
+                <Field label={t.create.alias} hint={t.create.aliasHint} error={errorAt("slug")}>{(ids) => <input {...ids} name="slug" type="text" dir="auto" autoComplete="off" spellCheck={false} />}</Field>
+                <LimitFields errorAt={errorAt} />
+                <Field label={t.create.password} error={errorAt("password")}>{(ids) => <input {...ids} name="password" type="password" autoComplete="new-password" />}</Field>
+              </div>
+              <OpenHours />
+            </>
           )}
         </>
       )}

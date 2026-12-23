@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { usePrefs } from "../prefs.tsx";
 import { qrPath } from "../qr.ts";
 
-export const SIGNS = ["alias", "date", "limit", "password", "pause", "qr", "csv"] as const;
+export const SIGNS = ["alias", "date", "hours", "limit", "password", "pause", "qr", "csv"] as const;
 export type SignKind = (typeof SIGNS)[number];
 
 const INK = "#15201c";
@@ -16,11 +16,11 @@ const Ring = ({ children }: { children: ReactNode }) => (
     {children}
   </>
 );
-const Plate = ({ children }: { children: ReactNode }) => (
+const Plate = ({ children, direction }: { children: ReactNode; direction?: "ltr" }) => (
   <>
     <rect x="52" y="262" width="196" height="54" rx="9" fill="#fff" />
     <rect x="56.5" y="266.5" width="187" height="45" rx="6" fill="none" stroke={INK} strokeWidth="3" />
-    <text x="150" y="298" fontSize="25" fill={INK}>{children}</text>
+    <text x="150" y="298" fontSize="25" fill={INK} direction={direction}>{children}</text>
   </>
 );
 
@@ -41,6 +41,15 @@ export function RoadSign({ kind }: { kind: SignKind }) {
           </>
         )}
         {kind === "date" && <><Ring><text x="150" y="167" fontSize="104" fill={INK}>31</text></Ring><Plate>{s.date}</Plate></>}
+        {kind === "hours" && (
+          <>
+            <rect x="36" y="14" width="228" height="228" rx="22" fill={BLUE} />
+            <rect x="44" y="22" width="212" height="212" rx="15" fill="none" stroke="#fff" strokeWidth="4" />
+            <circle cx="150" cy="128" r="76" fill="#fff" />
+            <path d="M150 74v54l38 24" fill="none" stroke={INK} strokeWidth="13" strokeLinecap="round" strokeLinejoin="round" />
+            <Plate direction="ltr">09:00–17:00</Plate>
+          </>
+        )}
         {kind === "limit" && <><Ring><text x="150" y="182" fontSize="146" fill={INK}>1</text></Ring><Plate>{s.limit}</Plate></>}
         {kind === "password" && (
           <Ring>

@@ -1,5 +1,5 @@
 import mongoose, { Schema, type InferSchemaType, type Types } from "mongoose";
-import type { Device, OperatingSystem, Rule } from "../../../shared/types.ts";
+import type { Device, OperatingSystem, Rule, TimeWindow } from "../../../shared/types.ts";
 
 const DAY = 24 * 60 * 60;
 
@@ -15,6 +15,7 @@ const linkSchema = new Schema(
     passwordHash: { type: String, default: null },
     expiresAt: { type: Date, default: null },
     maxClicks: { type: Number, default: null },
+    openHours: { type: Schema.Types.Mixed, default: null },
     clicks: { type: Number, default: 0 },
     lastClickAt: { type: Date, default: null },
     sample: { type: Boolean, default: false },
@@ -73,9 +74,11 @@ const clickSchema = new Schema(
 clickSchema.index({ linkId: 1, at: -1 });
 clickSchema.index({ at: 1 }, { expireAfterSeconds: 365 * DAY });
 
-export type LinkDoc = Omit<InferSchemaType<typeof linkSchema>, "rules"> & {
+export type LinkDoc = Omit<InferSchemaType<typeof linkSchema>, "rules" | "openHours"> & {
   _id: Types.ObjectId;
   rules: Rule[];
+  /** Missing on links made before opening hours existed. */
+  openHours?: TimeWindow | null;
   createdAt: Date;
   updatedAt: Date;
 };

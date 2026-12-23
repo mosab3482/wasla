@@ -4,14 +4,21 @@ export type Device = (typeof DEVICES)[number];
 export const SYSTEMS = ["ios", "android", "windows", "macos", "linux", "other"] as const;
 export type OperatingSystem = (typeof SYSTEMS)[number];
 
+/** `from` is inclusive, `to` is exclusive, and equal times mean the whole day. A window may cross midnight. Days: 0 = Sunday. */
+export interface TimeWindow {
+  from: string;
+  to: string;
+  days: number[];
+  timeZone: string;
+}
+
 /** Every condition of a rule has to pass for the rule to match. */
 export type Condition =
   | { kind: "device"; in: Device[] }
   | { kind: "os"; in: OperatingSystem[] }
   /** Primary language subtags, lower case: "ar", "en". */
   | { kind: "language"; in: string[] }
-  /** `from` is inclusive, `to` is exclusive. A window may cross midnight. Days: 0 = Sunday. */
-  | { kind: "time"; from: string; to: string; days: number[]; timeZone: string }
+  | ({ kind: "time" } & TimeWindow)
   /** Sends a share of visitors here. A visitor stays on the same side for the day. */
   | { kind: "share"; percent: number };
 
@@ -52,7 +59,7 @@ export interface RouteDecision {
   steps: RuleStep[];
 }
 
-export const LINK_STATES = ["active", "paused", "expired", "used_up"] as const;
+export const LINK_STATES = ["active", "closed", "paused", "expired", "used_up"] as const;
 export type LinkState = (typeof LINK_STATES)[number];
 
 export interface LinkDto {
@@ -68,6 +75,8 @@ export interface LinkDto {
   hasPassword: boolean;
   expiresAt: string | null;
   maxClicks: number | null;
+  /** Null when the link works at any time. */
+  openHours: TimeWindow | null;
   clicks: number;
   lastClickAt: string | null;
   sample: boolean;

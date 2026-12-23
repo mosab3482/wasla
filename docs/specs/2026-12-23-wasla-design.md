@@ -6,8 +6,8 @@ Status: approved 2026-12-23. Replaces the `url-shortener` prototype.
 
 Wasla (وصلة, Arabic for "a link") is a link shortener that shows its work. It has to be useful to
 someone who only wants a short link, and worth reading for an engineer who opens the repository.
-It is a portfolio project: a recruiter should understand it in a minute without signing up, and a
-senior engineer should find real decisions behind it.
+It is a portfolio project, so it has to be understood quickly, work without signing up, and explain
+its decisions.
 
 ## What was wrong with the prototype
 
@@ -67,6 +67,16 @@ country routing (needs a GeoIP source), and scanning destinations for malware.
 A link has a default destination and up to 10 ordered rules. A rule has 1 to 4 conditions, all of
 which must match; the first matching rule wins. Conditions: device, operating system, language,
 time window (with days and time zone), and percentage share. The share is sticky per visitor for a day.
+
+The create form offers the most common rules directly: one destination for iPhone and iPad, one for
+Android.
+
+## Opening hours
+
+A link can be limited to a daily time window on chosen days, in the owner's time zone. It uses the
+same time window as the routing rules, so both cross midnight the same way. Outside it the visitor
+gets a page naming the weekday, time and time zone of the next opening, and the destination stays
+hidden. The check runs on every visit, so a cached link opens and closes on time.
 
 ## Visual identity
 

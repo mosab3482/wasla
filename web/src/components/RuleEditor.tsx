@@ -1,6 +1,6 @@
 import { ArrowDown, ArrowUp, Plus, Trash2, X } from "lucide-react";
 import { MAX_CONDITIONS, MAX_RULES } from "../../../shared/routing.ts";
-import { DEVICES, SYSTEMS, type Condition, type ConditionKind, type Rule } from "../../../shared/types.ts";
+import { DEVICES, SYSTEMS, type Condition, type ConditionKind, type Rule, type TimeWindow } from "../../../shared/types.ts";
 import { usePrefs } from "../prefs.tsx";
 import { COMMON_LANGUAGES } from "./Simulator.tsx";
 import { Button, Chips, Field, IconButton } from "./ui.tsx";
@@ -79,6 +79,26 @@ export function RuleEditor({ rules, onChange, errorAt }: { rules: Rule[]; onChan
   );
 }
 
+export function TimeFields({ value, onChange }: { value: TimeWindow; onChange(value: TimeWindow): void }) {
+  const { t, f } = usePrefs();
+  const r = t.routing;
+  return (
+    <div className="time-fields">
+      <Field label={r.from}>{(ids) => <input {...ids} type="time" required value={value.from} onChange={(event) => event.target.value && onChange({ ...value, from: event.target.value })} />}</Field>
+      <Field label={r.until}>{(ids) => <input {...ids} type="time" required value={value.to} onChange={(event) => event.target.value && onChange({ ...value, to: event.target.value })} />}</Field>
+      <Field label={r.timeZone}>
+        {(ids) => (
+          <select {...ids} value={value.timeZone} onChange={(event) => onChange({ ...value, timeZone: event.target.value })}>
+            {[...new Set([HERE, value.timeZone, ...ZONES])].map((zone) => <option key={zone}>{zone}</option>)}
+          </select>
+        )}
+      </Field>
+      <Chips label={r.days} values={value.days} options={[0, 1, 2, 3, 4, 5, 6].map((day) => [day, f.weekday(day)])}
+        onChange={(days) => days.length > 0 && onChange({ ...value, days })} />
+    </div>
+  );
+}
+
 function ConditionFields({ condition, onChange }: { condition: Condition; onChange(condition: Condition): void }) {
   const { t, f } = usePrefs();
   const r = t.routing;
@@ -95,20 +115,7 @@ function ConditionFields({ condition, onChange }: { condition: Condition; onChan
           options={[...new Set([...COMMON_LANGUAGES, ...condition.in])].map((code) => [code, f.language(code) ?? code])} />
       );
     case "time":
-      return (
-        <div className="time-fields">
-          <Field label={r.from}>{(ids) => <input {...ids} type="time" required value={condition.from} onChange={(event) => event.target.value && onChange({ ...condition, from: event.target.value })} />}</Field>
-          <Field label={r.until}>{(ids) => <input {...ids} type="time" required value={condition.to} onChange={(event) => event.target.value && onChange({ ...condition, to: event.target.value })} />}</Field>
-          <Field label={r.timeZone}>
-            {(ids) => (
-              <select {...ids} value={condition.timeZone} onChange={(event) => onChange({ ...condition, timeZone: event.target.value })}>
-                {[...new Set([HERE, condition.timeZone, ...ZONES])].map((zone) => <option key={zone}>{zone}</option>)}
-              </select>
-            )}
-          </Field>
-          <Chips label={r.days} values={condition.days} options={[0, 1, 2, 3, 4, 5, 6].map((day) => [day, f.weekday(day)])} onChange={(v) => keepOne(v, (days) => ({ ...condition, days }))} />
-        </div>
-      );
+      return <TimeFields value={condition} onChange={(window) => onChange({ ...window, kind: "time" })} />;
     case "share":
       return (
         <Field label={`${r.percent}: ${f.number(condition.percent)}%`} hint={r.shareHint}>

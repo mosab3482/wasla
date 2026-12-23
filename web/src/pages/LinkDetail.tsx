@@ -7,6 +7,7 @@ import { displayUrl } from "../../../shared/url.ts";
 import { api, errorField, errorText, queryClient, refreshWorkspace, RequestError } from "../api.ts";
 import { Bars, Columns, Week } from "../components/charts.tsx";
 import { LimitFields, readLimits } from "../components/CreateLink.tsx";
+import { OpenHours } from "../components/OpenHours.tsx";
 import { LiveFeed } from "../components/LiveFeed.tsx";
 import { QrDialog } from "../components/QrCode.tsx";
 import { HERE, RuleEditor } from "../components/RuleEditor.tsx";
@@ -230,6 +231,7 @@ function Settings({ link, onSaved }: { link: LinkDto; onSaved(link: LinkDto): vo
         </Field>
         {link.hasPassword && <label className="check"><input type="checkbox" checked={removePassword} onChange={(event) => setRemovePassword(event.target.checked)} />{t.link.passwordRemove}</label>}
       </div>
+      <OpenHours initial={link.openHours} />
       {save.isError && !placed && <p className="field-error" role="alert">{errorText(save.error, t)}</p>}
       <Button kind="primary" type="submit" busy={save.isPending}>{save.isPending ? t.common.saving : t.common.save}</Button>
     </form>

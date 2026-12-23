@@ -113,7 +113,7 @@ describe("when Redis fails", () => {
     const patient = new CircuitBreaker({ failures: 3, cooldownMs: 1, timeoutMs: 5_000 });
     const cache = new LinkCache(redisStore(server.services.redis), patient);
     const record = (destination: string): LinkRecord => ({
-      id: "1", workspaceId: "1", destination, rules: [], paused: false, hasPassword: false, expiresAt: null, maxClicks: null,
+      id: "1", workspaceId: "1", destination, rules: [], paused: false, hasPassword: false, expiresAt: null, maxClicks: null, openHours: null,
     });
     await cache.put("race", record("https://example.com/new"));
     await cache.fill("race", record("https://example.com/old"));

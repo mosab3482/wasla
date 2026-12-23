@@ -2,7 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { ExternalLink, X } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router";
-import type { LinkDto, Rule } from "../../../shared/types.ts";
+import type { LinkDto } from "../../../shared/types.ts";
 import { api, errorText, refreshWorkspace } from "../api.ts";
 import { Board } from "../components/Board.tsx";
 import { CreateLink } from "../components/CreateLink.tsx";
@@ -11,6 +11,7 @@ import { LiveFeed } from "../components/LiveFeed.tsx";
 import { isLocal, QrCode } from "../components/QrCode.tsx";
 import { RoadSign, SIGNS } from "../components/RoadSign.tsx";
 import { Simulator } from "../components/Simulator.tsx";
+import { EXAMPLE } from "../example.ts";
 import { Button, CopyButton, useToast } from "../components/ui.tsx";
 import { XRay } from "../components/XRay.tsx";
 import { usePrefs, useTitle } from "../prefs.tsx";
@@ -100,16 +101,7 @@ function Arrivals({ link }: { link: LinkDto }) {
   );
 }
 
-const EXAMPLE: { destination: string; rules: Rule[] } = {
-  destination: "https://example.com/menu",
-  rules: [
-    { id: "ios", label: "", when: [{ kind: "os", in: ["ios"] }], to: "https://example.com/app-store" },
-    { id: "arabic", label: "", when: [{ kind: "language", in: ["ar"] }, { kind: "device", in: ["desktop"] }], to: "https://example.com/ar/menu" },
-    { id: "late", label: "", when: [{ kind: "time", from: "22:00", to: "07:00", days: [0, 1, 2, 3, 4, 5, 6], timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }], to: "https://example.com/closed-now" },
-    { id: "test", label: "", when: [{ kind: "share", percent: 50 }], to: "https://example.com/new-menu" },
-  ],
-};
-const RoutingExample = () => <Simulator {...EXAMPLE} presets={["iphone", "android", "windows"]} />;
+const RoutingExample = () => <Simulator {...EXAMPLE} presets={["iphone", "android", "windows"]} startAt="12:00" showDefault={false} />;
 
 /** A section of the page as an exit from the road that runs down its side. */
 function Stop({ title, lead, action, children }: { title: string; lead?: string; action?: ReactNode; children: ReactNode }) {
@@ -151,7 +143,7 @@ function LiveStop() {
 
 function ControlsStop() {
   const { t } = usePrefs();
-  const [active, setActive] = useState(2);
+  const [active, setActive] = useState(SIGNS.indexOf("hours"));
   return (
     <Stop title={t.home.controlTitle}>
       <div className="controls">

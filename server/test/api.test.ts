@@ -149,6 +149,9 @@ describe("links", () => {
       [{ destination: "example.com", slug: "taken-already" }, 409, "slug_taken", "slug"],
       [{ destination: "example.com", expiresAt: "2020-01-01T00:00:00Z" }, 400, "expiry_past", "expiresAt"],
       [{ destination: "example.com", maxClicks: 0 }, 400, "invalid", "maxClicks"],
+      [{ destination: "example.com", openHours: { from: "09:00", to: "17:00", days: [], timeZone: "UTC" } }, 400, "invalid", "openHours.days"],
+      [{ destination: "example.com", openHours: { from: "9", to: "17:00", days: [1], timeZone: "UTC" } }, 400, "invalid", "openHours.from"],
+      [{ destination: "example.com", openHours: { from: "09:00", to: "17:00", days: [1], timeZone: "Mars/Base" } }, 400, "invalid", "openHours.timeZone"],
       [{ destination: "example.com", workspaceId: "x" }, 400, "invalid", undefined],
       [{ destination: "example.com", rules: [{ id: "a", when: [{ kind: "share", percent: 50 }], to: "javascript:alert(1)" }] }, 400, "url_scheme", "rules.0.to"],
       [{}, 400, "invalid", "destination"],
@@ -176,6 +179,22 @@ describe("links", () => {
     assert.deepEqual(await titles("tag=shop&sort=newest"), ["Docs", "Sale (50%)"]);
     assert.deepEqual(await titles("state=paused"), ["Old"]);
     assert.deepEqual(await titles("state=active&pageSize=1&page=2"), ["Sale (50%)"]);
+  });
+
+  test("links outside their opening hours have a state of their own", async () => {
+    const owner = server.browser();
+    const hours = (days: number[]) => ({ from: "00:00", to: "00:00", days, timeZone: "UTC" });
+    const later = [(new Date().getUTCDay() + 3) % 7];
+    const shop = await owner.link({ title: "Shop", openHours: hours(later) });
+    await owner.link({ title: "Always", openHours: hours([0, 1, 2, 3, 4, 5, 6]) });
+    await owner.link({ title: "Plain" });
+    const paused = await owner.link({ title: "Paused", openHours: hours(later) });
+    await owner.api("PATCH", `/links/${paused.id}`, { paused: true });
+    assert.deepEqual([shop.state, shop.openHours, paused.openHours], ["closed", hours(later), hours(later)]);
+    const titles = async (state: string) => (await owner.api("GET", `/links?state=${state}`)).body.items.map((link: { title: string }) => link.title);
+    assert.deepEqual(await titles("closed"), ["Shop"]);
+    assert.deepEqual(await titles("active"), ["Plain", "Always"]);
+    assert.deepEqual(await titles("paused"), ["Paused"]);
   });
 
   test("an import reports each row, and the export is safe for spreadsheets", async () => {
