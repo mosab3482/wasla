@@ -98,6 +98,8 @@ export interface WorkspaceDto {
   email: string | null;
   linkCount: number;
   hasSampleData: boolean;
+  /** Whether this server can email a link to set a new password. */
+  passwordReset: boolean;
 }
 
 export interface ApiKeyDto {

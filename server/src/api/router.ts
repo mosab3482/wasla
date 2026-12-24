@@ -29,6 +29,9 @@ export function apiRouter(services: Services): Router {
       await limit(services, "api", req, res);
       if (endpoint.limit) await limit(services, endpoint.limit, req, res);
 
+      // Read before asking who is calling: the sender decides how long a body takes, and their session may end meanwhile.
+      const json = endpoint.body && (await readJson(req, res, endpoint.bodyLimit ?? "64kb"));
+
       let auth = await authService.identify(req);
       if (auth?.via === "session" || !auth) refuseCrossSite(req, services.config.publicUrl);
       if (endpoint.access === "session" && auth?.via === "key") {
@@ -40,7 +43,7 @@ export function apiRouter(services: Services): Router {
 
       const params = endpoint.params?.parse(req.params);
       const query = endpoint.query?.parse(req.query);
-      const body = endpoint.body && endpoint.body.parse(await readJson(req, res, endpoint.bodyLimit ?? "64kb"));
+      const body = endpoint.body?.parse(json);
       // After validation, so a bad request does not leave an empty workspace behind.
       if (!auth && endpoint.access === "creates") auth = await authService.createGuest(res);
 

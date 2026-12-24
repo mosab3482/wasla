@@ -33,7 +33,7 @@ Confirmed by running it, not only by reading it:
 
 ## Non-goals
 
-Payments, teams, custom domains, outbound webhooks, email delivery (so no password reset),
+Payments, teams, custom domains, outbound webhooks, email other than password resets,
 country routing (needs a GeoIP source), and scanning destinations for malware.
 
 ## Anti-goals

@@ -43,6 +43,15 @@ sessionSchema.index({ tokenHash: 1 }, { unique: true });
 sessionSchema.index({ workspaceId: 1 });
 sessionSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
+const passwordResetSchema = new Schema({
+  tokenHash: { type: String, required: true },
+  workspaceId: { type: Schema.Types.ObjectId, required: true },
+  expiresAt: { type: Date, required: true },
+});
+passwordResetSchema.index({ tokenHash: 1 }, { unique: true });
+passwordResetSchema.index({ workspaceId: 1 });
+passwordResetSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+
 const apiKeySchema = new Schema(
   {
     tokenHash: { type: String, required: true },
@@ -91,12 +100,13 @@ export type ClickDoc = Omit<InferSchemaType<typeof clickSchema>, "device" | "os"
 export const Link = mongoose.model("Link", linkSchema);
 export const Workspace = mongoose.model("Workspace", workspaceSchema);
 export const Session = mongoose.model("Session", sessionSchema);
+export const PasswordReset = mongoose.model("PasswordReset", passwordResetSchema);
 export const ApiKey = mongoose.model("ApiKey", apiKeySchema);
 export const Click = mongoose.model("Click", clickSchema);
 
 /** Unique indexes are part of the design (slug races, one account per email), so wait for them. */
 export async function ensureIndexes(): Promise<void> {
-  await Promise.all([Link, Workspace, Session, ApiKey, Click].map((model) => model.createIndexes()));
+  await Promise.all([Link, Workspace, Session, PasswordReset, ApiKey, Click].map((model) => model.createIndexes()));
 }
 
 export function isDuplicateKey(error: unknown): boolean {

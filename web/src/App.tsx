@@ -10,6 +10,7 @@ import { HomePage } from "./pages/Home.tsx";
 import { ImportPage } from "./pages/Import.tsx";
 import { LinkPage } from "./pages/LinkDetail.tsx";
 import { LinksPage } from "./pages/Links.tsx";
+import { ResetPage } from "./pages/Reset.tsx";
 import { usePrefs, useTitle } from "./prefs.tsx";
 
 export function App() {
@@ -63,6 +64,7 @@ export function App() {
             <Route path="/app/links/:id" element={<LinkPage />} />
             <Route path="/app/import" element={<ImportPage />} />
             <Route path="/app/account" element={<AccountPage />} />
+            <Route path="/app/account/reset" element={<ResetPage />} />
             <Route path="/developers" element={<DevelopersPage />} />
             <Route path="*" element={<Missing />} />
           </Routes>

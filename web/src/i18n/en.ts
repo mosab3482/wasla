@@ -144,13 +144,20 @@ export const en = {
     done: (created: string, failed: string) => `${created} created, ${failed} not created`, example: "Use an example", view: "View links",
   },
   account: {
-    title: "Account", guestTitle: "Keep this workspace", guestLead: "Add an email and password to open these links from another device. No confirmation email is sent, and a lost password cannot be reset.",
+    title: "Account", guestTitle: "Keep this workspace", guestLead: "Add an email and password to open these links from another device.",
+    guestReset: "Check the email for typing mistakes: a forgotten password is replaced through it.", guestNoReset: "No confirmation email is sent, and a lost password cannot be reset.",
     signInTitle: "Sign in", signInLead: "Links you made in this browser move to your account. API keys made here before signing in stop working.", email: "Email", password: "Password", passwordHint: "At least 10 characters",
     register: "Keep workspace", signIn: "Sign in", signOut: "Sign out", toSignIn: "I already have an account", toRegister: "Create an account instead",
+    forgot: "Forgot your password?", forgotTitle: "Forgot your password?", forgotLead: "Enter the email of your account, and we send you a link to choose a new password.", forgotSend: "Send the link", backToSignIn: "Back to sign in",
+    forgotSent: (email: string) => `If ${email} has an account, the link is on its way. It works for one hour. Look in the spam folder too.`,
     signedIn: (email: string) => `Signed in as ${email}`, moved: (f: string) => `${f} moved to your account`,
     keys: "API keys", keysLead: "For scripts and other programs. A key can manage links, but not this account.", keysNone: "No keys yet",
     keyName: "Key name", keyCreate: "Create key", keyOnce: "Copy this key now. It is not shown again.", keyUsed: "Last used", keyRevoke: "Revoke",
     keysGuest: "Create your first link, then you can add keys here.", sample: "Sample data",
+  },
+  reset: {
+    title: "Choose a new password", lead: "Saving it signs out every device, and the API keys of the account stop working.", password: "New password",
+    submit: "Save password", done: "Your password has changed. Sign in with the new one.", askAgain: "Ask for a new link",
   },
   developers: {
     title: "Developers", lead: "Everything the app does goes through this API. You can use it too.",
@@ -181,6 +188,7 @@ export const en = {
     rate_limited: "That was a lot of requests. Wait a minute and try again.", wrong_credentials: "The email or password is not right.",
     email_taken: "There is already an account with this email. Sign in instead.", unauthorized: "Your session has ended. Reload the page.",
     invalid: "Check this value.", not_found: "This no longer exists.", too_many_keys: "You have 10 keys. Revoke one first.",
+    reset_invalid: "This link has expired or was already used.", mail_off: "This server is not set up to send email.",
   } as Record<string, string> & { fallback: string; network: string },
 };
 
