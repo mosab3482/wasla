@@ -1,8 +1,15 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
+import { useLocation } from "react-router";
 import { api, errorField, errorText, queryClient, refreshWorkspace, useMe } from "../api.ts";
 import { Button, CopyButton, Field, useToast } from "../components/ui.tsx";
 import { usePrefs, useTitle } from "../prefs.tsx";
+
+type Mode = "register" | "signIn" | "forgot";
+/** Lets other pages open this one on a certain form. */
+export interface AccountState {
+  mode: Mode;
+}
 
 export function AccountPage() {
   const { t } = usePrefs();
@@ -21,19 +28,25 @@ export function AccountPage() {
       <h1>{t.account.title}</h1>
       {me.email ? (
         <section className="card row spread"><p>{t.account.signedIn(me.email)}</p><Button busy={signOut.isPending} onClick={() => signOut.mutate()}>{t.account.signOut}</Button></section>
-      ) : <Credentials />}
+      ) : <Credentials canReset={me.passwordReset} />}
       <Keys enabled={me.id !== null} />
     </div>
   );
 }
 
-function Credentials() {
-  const { t, f } = usePrefs();
+/** Outside the component, so React calls it only when the element appears. */
+const focusOnArrival = (element: HTMLElement | null) => element?.focus();
+
+function Credentials({ canReset }: { canReset: boolean }) {
+  const { t, f, lang } = usePrefs();
   const toast = useToast();
-  const [signingIn, setSigningIn] = useState(false);
-  const send = useMutation({
+  const state = useLocation().state as AccountState | null;
+  const [mode, setMode] = useState<Mode>(state?.mode ?? "register");
+  const emailInput = useRef<HTMLInputElement>(null);
+  const forgot = useMutation({ mutationFn: (email: string) => api.forgotPassword(email, lang) });
+  const enter = useMutation({
     mutationFn: async ({ email, password }: { email: string; password: string }) => {
-      if (!signingIn) return { moved: 0, workspace: await api.register(email, password) };
+      if (mode === "register") return { moved: 0, workspace: await api.register(email, password) };
       return api.signIn(email, password);
     },
     onSuccess: ({ moved }) => {
@@ -44,23 +57,50 @@ function Credentials() {
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
-    send.mutate({ email: String(data.get("email")), password: String(data.get("password")) });
+    const email = String(data.get("email"));
+    if (mode === "forgot") forgot.mutate(email);
+    else enter.mutate({ email, password: String(data.get("password")) });
   };
+  const change = (next: Mode) => {
+    setMode(next);
+    enter.reset();
+    forgot.reset();
+  };
+  const text = {
+    register: { title: t.account.guestTitle, lead: `${t.account.guestLead} ${canReset ? t.account.guestReset : t.account.guestNoReset}`, submit: t.account.register },
+    signIn: { title: t.account.signInTitle, lead: t.account.signInLead, submit: t.account.signIn },
+    forgot: { title: t.account.forgotTitle, lead: t.account.forgotLead, submit: t.account.forgotSend },
+  }[mode];
+  if (forgot.isSuccess) {
+    return (
+      <section className="card">
+        <h2>{text.title}</h2>
+        <p role="status" tabIndex={-1} ref={focusOnArrival}>{t.account.forgotSent(forgot.variables)}</p>
+        <div className="row"><Button onClick={() => change("signIn")}>{t.account.backToSignIn}</Button></div>
+      </section>
+    );
+  }
+  const send = mode === "forgot" ? forgot : enter;
   const field = errorField(send.error);
   const errorAt = (name: string) => (send.isError && field === name ? errorText(send.error, t) : undefined);
   return (
     <section className="card">
-      <h2>{signingIn ? t.account.signInTitle : t.account.guestTitle}</h2>
-      <p className="hint">{signingIn ? t.account.signInLead : t.account.guestLead}</p>
+      <h2>{text.title}</h2>
+      <p className="hint">{text.lead}</p>
       <form onSubmit={submit} className="credentials">
-        <Field label={t.account.email} error={errorAt("email")}>{(ids) => <input {...ids} name="email" type="email" dir="ltr" required autoComplete="email" />}</Field>
-        <Field label={t.account.password} hint={signingIn ? undefined : t.account.passwordHint} error={errorAt("password")}>
-          {(ids) => <input {...ids} name="password" type="password" dir="ltr" required minLength={signingIn ? 1 : 10} autoComplete={signingIn ? "current-password" : "new-password"} />}
-        </Field>
+        <Field label={t.account.email} error={errorAt("email")}>{(ids) => <input {...ids} ref={emailInput} name="email" type="email" dir="ltr" required autoComplete="email" />}</Field>
+        {mode !== "forgot" && (
+          <Field label={t.account.password} hint={mode === "signIn" ? undefined : t.account.passwordHint} error={errorAt("password")}>
+            {(ids) => <input {...ids} name="password" type="password" dir="ltr" required minLength={mode === "signIn" ? 1 : 10} autoComplete={mode === "signIn" ? "current-password" : "new-password"} />}
+          </Field>
+        )}
+        {mode === "signIn" && canReset && <Button kind="quiet" onClick={() => { change("forgot"); emailInput.current?.focus(); }}>{t.account.forgot}</Button>}
         {send.isError && !field && <p className="field-error" role="alert">{errorText(send.error, t)}</p>}
         <div className="row">
-          <Button kind="primary" type="submit" busy={send.isPending}>{signingIn ? t.account.signIn : t.account.register}</Button>
-          <Button kind="quiet" onClick={() => { setSigningIn(!signingIn); send.reset(); }}>{signingIn ? t.account.toRegister : t.account.toSignIn}</Button>
+          <Button kind="primary" type="submit" busy={send.isPending}>{text.submit}</Button>
+          {mode === "register" && <Button kind="quiet" onClick={() => change("signIn")}>{t.account.toSignIn}</Button>}
+          {mode === "signIn" && <Button kind="quiet" onClick={() => change("register")}>{t.account.toRegister}</Button>}
+          {mode === "forgot" && <Button kind="quiet" onClick={() => change("signIn")}>{t.account.backToSignIn}</Button>}
         </div>
       </form>
     </section>

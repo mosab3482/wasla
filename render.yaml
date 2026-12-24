@@ -21,6 +21,11 @@ services:
       # The number the log reported on Render. It warns again after a restart if this ever changes.
       - key: TRUST_PROXY
         value: "3"
+      # Optional, for password resets. Set both or neither: see "Email" in README.md.
+      - key: SMTP_URL
+        sync: false
+      - key: MAIL_FROM
+        sync: false
 
   - type: keyvalue
     name: wasla-cache

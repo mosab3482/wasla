@@ -4,6 +4,7 @@ import { createRedis, redisStore, type RedisClient } from "./cache/redis.ts";
 import { ClickRecorder } from "./clicks/recorder.ts";
 import type { Config } from "./config.ts";
 import { ensureIndexes } from "./db/models.ts";
+import { createMailer, type Mailer } from "./lib/mail.ts";
 import { RedirectMetrics } from "./lib/metrics.ts";
 import { RateLimiter } from "./lib/rateLimiter.ts";
 import { LiveHub } from "./live/hub.ts";
@@ -18,6 +19,7 @@ export interface Services {
   hub: LiveHub;
   limiter: RateLimiter;
   metrics: RedirectMetrics;
+  mail: Mailer | null;
   close(): Promise<void>;
 }
 
@@ -40,6 +42,7 @@ export async function startServices(config: Config): Promise<Services> {
     resolver: new Resolver(cache),
     limiter: new RateLimiter(redis),
     metrics: new RedirectMetrics(),
+    mail: createMailer(config),
     async close() {
       await recorder.stop();
       for (const client of [subscriber, redis]) client.destroy();

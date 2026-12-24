@@ -13,7 +13,7 @@ after(() => server.stop());
 describe("workspaces", () => {
   test("a visitor gets a private workspace with the first link, and none for looking around", async () => {
     const visitor = server.browser();
-    assert.deepEqual((await visitor.api("GET", "/me")).body, { id: null, email: null, linkCount: 0, hasSampleData: false });
+    assert.deepEqual((await visitor.api("GET", "/me")).body, { id: null, email: null, linkCount: 0, hasSampleData: false, passwordReset: true });
     assert.equal(visitor.cookie, "");
     assert.equal((await visitor.api("GET", "/links")).status, 401);
     await visitor.link();

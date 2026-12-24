@@ -11,6 +11,9 @@ export const LIMITS = {
   create: { max: 30, windowSeconds: 60 },
   import: { max: 5, windowSeconds: 60 },
   signIn: { max: 10, windowSeconds: 600 },
+  reset: { max: 10, windowSeconds: 600 },
+  /** Per mailbox, whoever asks. As long as a link lives, so an earlier message still works when a later one is held back. */
+  resetEmail: { max: 3, windowSeconds: 3600 },
   unlock: { max: 10, windowSeconds: 600 },
   trace: { max: 30, windowSeconds: 60 },
   sample: { max: 5, windowSeconds: 600 },

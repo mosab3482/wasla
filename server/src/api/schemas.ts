@@ -88,8 +88,14 @@ export const traceSchema = z.strictObject({ scenario: z.enum(SCENARIOS).default(
 export const keySchema = z.strictObject({ name: z.string().trim().min(1).max(60) });
 
 const email = z.string().trim().toLowerCase().max(254).pipe(z.email());
-export const registerSchema = z.strictObject({ email, password: z.string().min(10).max(200) });
+const newPassword = z.string().min(10).max(200);
+export const registerSchema = z.strictObject({ email, password: newPassword });
 export const signInSchema = z.strictObject({ email, password: z.string().min(1).max(200) });
+
+export const forgotPasswordSchema = z.strictObject({
+  email, language: z.enum(["ar", "en"]).default("en").describe("The language of the email"),
+});
+export const resetPasswordSchema = z.strictObject({ token: z.string().min(1).max(100), password: newPassword });
 
 /* Response shapes, for the API documentation. */
 

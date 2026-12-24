@@ -141,9 +141,10 @@ which means no enums or other syntax that needs compiling.
 
 ## What it does not do
 
-There is no email delivery, so addresses are not verified and a lost password cannot be reset. It does
-not check destinations for malware, does not route by country, and has no teams or custom domains. If
-you run it for the public, you will want at least the first two.
+Addresses are not verified when an account is made. A password reset is the first proof that someone
+owns the address, so it ends every session and API key the account had. Wasla does not check
+destinations for malware, does not route by country, and has no teams or custom domains. If you run it
+for the public, you will want at least the first two.
 
 ## Working on it
 
@@ -184,7 +185,22 @@ of a MongoDB cluster, such as a free one from Atlas.
 | `PUBLIC_URL` | yes, except on Render | The address people see in short links |
 | `REDIS_URL` | recommended | Redis address. If it cannot be reached, visits are answered from MongoDB |
 | `TRUST_PROXY` | behind a proxy | How many proxies stand in front. The log warns if the first visit shows a different number |
+| `SMTP_URL`, `MAIL_FROM` | for password resets | Both or neither. See [Email](#email) |
 | `PORT` | no | 5000 unless set |
+
+### Email
+
+Wasla sends one kind of message: the link that replaces a forgotten password. Without `SMTP_URL` and
+`MAIL_FROM` the app hides that option. On your own machine the message goes to the log instead.
+
+Any SMTP provider works. With a free Brevo account, for example:
+
+```
+SMTP_URL=smtp://LOGIN%40smtp-brevo.com:SMTP_KEY@smtp-relay.brevo.com:2525?requireTLS=true
+MAIL_FROM=an address you confirmed as a sender in Brevo
+```
+
+An `@` in the login is written `%40`. Port 2525 matters on Render, whose free plan blocks 25, 465 and 587.
 
 ### Backups
 
